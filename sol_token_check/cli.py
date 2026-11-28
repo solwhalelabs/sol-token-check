@@ -16,7 +16,7 @@ def build_parser():
                     "Not financial advice; no flags does not mean safe.")
     p.add_argument("mint", help="token mint address")
     p.add_argument("--rpc-url", default=os.environ.get("SOL_RPC_URL", DEFAULT_RPC_URL),
-                   help="public RPC URL (default: %(default)s; env SOL_RPC_URL). Only its host is printed in reports.")
+                   help="Solana RPC URL (default: %(default)s; env SOL_RPC_URL). Only its host is printed in reports.")
     p.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
     p.add_argument("--raydium-pool", metavar="ADDR", help="Raydium AMM v4 pool address, to check its LP mint for burn")
     p.add_argument("--lp-mint", metavar="ADDR", help="LP token mint to check for burn")

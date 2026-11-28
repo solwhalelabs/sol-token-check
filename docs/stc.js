@@ -30,7 +30,7 @@
     LP_MIN_BURNED_PCT: 90.0,
     NEW_TOKEN_HOURS: 48,
     RECENT_TOKEN_DAYS: 7,
-    DISCLAIMER: "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. " +
+    DISCLAIMER: "Not financial advice. This tool reports facts read from on-chain data at one moment in time. " +
       "A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. " +
       "It is not an audit and gives no score or verdict."
   };
@@ -741,7 +741,7 @@
       }
     }
     flags.push(flag("HOLDERS_PARTIAL_VIEW", "info", "Holder data covers the 20 largest accounts only",
-      "Public RPC does not return a full holder list, so concentration is based on the largest token " +
+      "The RPC does not return a full holder list, so concentration is based on the largest token " +
       "accounts. Supply split across many small accounts is not visible."));
     return { result: out, flags: flags };
   }
@@ -802,7 +802,7 @@
     try { rh = await resolveHolders(rpc, lpMint); }
     catch (e) {
       if (e instanceof RpcError) {
-        return unknown("LP holders could not be read: " + String(e.message).slice(0, 200) + ". Free public RPCs often restrict getTokenLargestAccounts; " +
+        return unknown("LP holders could not be read: " + String(e.message).slice(0, 200) + ". Free Solana RPC nodes often restrict getTokenLargestAccounts; " +
                        "try another endpoint with --rpc-url.");
       }
       throw e;
@@ -972,7 +972,7 @@
         if (e instanceof RpcError || e instanceof ValueError) {
           reason = String(e.message).slice(0, 300);
           if (e instanceof RpcError && (name === "concentration" || name === "lp")) {
-            reason += ". Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.";
+            reason += ". Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.";
           }
         } else {
           // The Python tool would crash here. In a page, an unexpected response shape must still never read as "no flag".

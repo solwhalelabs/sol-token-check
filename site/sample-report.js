@@ -6,7 +6,7 @@ window.SAMPLE_REPORT = {
  "generated_at": "2026-11-28T12:58:20Z",
  "rpc_host": "https://api.mainnet-beta.solana.com",
  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
- "disclaimer": "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+ "disclaimer": "Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
  "token": {
   "program": "SPL Token",
   "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -38,7 +38,7 @@ window.SAMPLE_REPORT = {
  },
  "concentration": {
   "status": "error",
-  "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+  "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
  },
  "lp": {
   "status": "unknown",
@@ -86,7 +86,7 @@ window.SAMPLE_REPORT = {
    "id": "CONCENTRATION_NOT_CHECKED",
    "severity": "info",
    "title": "Concentration could not be checked",
-   "explanation": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+   "explanation": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
   },
   {
    "id": "LP_UNKNOWN",
@@ -110,7 +110,7 @@ window.SAMPLE_REPORT = {
  "not_checked": [
   {
    "check": "concentration",
-   "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+   "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
   },
   {
    "check": "creator/dev wallet share",

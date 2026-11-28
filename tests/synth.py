@@ -1,7 +1,7 @@
 """A small in-memory fake RPC for hand-built scenarios.
 
 These scenarios are SYNTHETIC: the response shapes follow the Solana JSON-RPC docs and the recorded fixtures, but the
-addresses and amounts are made up. They exist because the free public RPC refuses getTokenLargestAccounts, so a real
+addresses and amounts are made up. They exist because the free Solana RPC refuses getTokenLargestAccounts, so a real
 holder-list response could not be recorded (see tests/fixtures/README.md)."""
 import base64
 import hashlib

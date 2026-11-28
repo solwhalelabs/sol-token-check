@@ -5,82 +5,118 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Free, read-only Solana token fact check. Paste a mint address and see authorities, Token-2022 extensions, metadata, holder concentration and age as facts and flags. Not financial advice.">
-<title>sol-token-check: free read-only Solana token checker</title>
+<meta name="description" content="Free, read-only Solana token check. Paste a mint address and see authorities, Token-2022 extensions, metadata, holder concentration and age as facts and flags. Not financial advice.">
+<title>Token Check: free read-only Solana token checker</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="swl.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>sol-token-check <span class="tag">free &middot; read-only</span></h1>
-  <p class="lead">Paste a Solana token mint address. This page reads public on-chain data from an RPC node and lists <strong>facts and flags</strong>, each with a severity (<code>high</code>, <code>warn</code>, <code>info</code>). It gives no score, no rating and no verdict.</p>
-  <p class="banner"><strong>Not financial advice.</strong> This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.</p>
-</header>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g1)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/#tools">Tools</a>
+        <a href="/#projects">Projects</a>
+      </nav>
+    </div>
+  </header>
 
-<main>
-  <section class="card" aria-labelledby="check-h">
-    <h2 id="check-h">Check a token</h2>
-    <label for="mint">Token mint address</label>
-    <input id="mint" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" maxlength="64">
-    <p class="muted small">Examples: <button type="button" class="link" id="ex-usdc">USDC</button> &middot; <button type="button" class="link" id="ex-ray">RAY</button> (public mint addresses, for trying the page).</p>
-
-    <details>
-      <summary>Options: RPC node, liquidity pool</summary>
-      <label for="rpc">RPC URL (optional)</label>
-      <input id="rpc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300">
-      <p class="muted small">Every check is a read-only JSON-RPC call from your browser to this URL, and the URL is not stored anywhere. Only its host name is shown in results. The default is a free public node. The official <code>api.mainnet-beta.solana.com</code> refuses requests that come from web pages, and free public nodes usually refuse <code>getTokenLargestAccounts</code>, so <strong>holder concentration and LP burn usually show as &ldquo;not checked&rdquo;</strong> unless you enter an RPC URL that allows that method. Whoever runs the RPC node can see the address you look up and your IP address.</p>
-      <label for="pool">Raydium AMM v4 pool address (optional, for LP burn)</label>
-      <input id="pool" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
-      <label for="lpmint">or LP token mint address (optional, for LP burn)</label>
-      <input id="lpmint" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
-      <p class="muted small">Without one of these, LP burn is reported as &ldquo;unknown&rdquo;. The tool never guesses where a token's liquidity is. Other pool types are not read.</p>
-    </details>
-
-    <p><button type="button" id="go" class="primary">Check token</button> <span id="status" class="muted" role="status" aria-live="polite"></span></p>
-    <p id="error" class="error" role="alert" hidden></p>
+<main id="main">
+  <section class="hero tool-hero wrap" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Token Check</h1>
+      <p class="lead">Paste a token address to see facts and warning flags from on-chain data. Free, and no wallet needed.</p>
+      <section class="card" aria-labelledby="check-h">
+        <h2 id="check-h" class="sr-only">Check a token</h2>
+        <div class="field">
+          <label for="mint">Token mint address</label>
+          <input id="mint" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" maxlength="64">
+        </div>
+        <p class="muted small">Examples: <button type="button" class="link" id="ex-usdc">USDC</button> &middot; <button type="button" class="link" id="ex-ray">RAY</button> (example mint addresses, for trying the page).</p>
+        <p><button type="button" id="go" class="btn btn-primary btn-big">Check token</button> <span id="status" class="muted" role="status" aria-live="polite"></span></p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <details class="advanced">
+          <summary>Advanced</summary>
+          <label for="rpc">RPC URL (optional)</label>
+          <input id="rpc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300">
+          <p class="muted small">Every check is a read-only JSON-RPC call from your browser to this URL, and the URL is not stored anywhere. Only its host name is shown in results. The default is a free Solana RPC node. The official <code>api.mainnet-beta.solana.com</code> refuses requests that come from web pages, and free Solana RPC nodes usually refuse <code>getTokenLargestAccounts</code>, so <strong>holder concentration and LP burn usually show as &ldquo;not checked&rdquo;</strong> unless you enter an RPC URL that allows that method. Whoever runs the RPC node can see the address you look up and your IP address.</p>
+          <label for="pool">Raydium AMM v4 pool address (optional, for LP burn)</label>
+          <input id="pool" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+          <label for="lpmint">or LP token mint address (optional, for LP burn)</label>
+          <input id="lpmint" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+          <p class="muted small">Without one of these, LP burn is reported as &ldquo;unknown&rdquo;. The tool never guesses where a token's liquidity is. Other pool types are not read.</p>
+        </details>
+      </section>
+      <details class="note">
+        <summary>Not financial advice</summary>
+        <p><strong>Not financial advice.</strong> This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.</p>
+      </details>
+    </div>
+    <div class="tool-hero-art">
+      <img src="assets/token-check.webp" width="1200" height="750" alt="Illustration: the green whale looking through a magnifier at a coin and a shield.">
+    </div>
   </section>
 
-  <div id="out" aria-live="polite"></div>
+  <div class="wrap">
+    <div id="out" aria-live="polite"></div>
 
-  <section class="card funnel">
-    <p><strong>Want a full token or wallet report?</strong> <a href="https://solwhalelabs.github.io/solwhale-watch-pay/" rel="noopener noreferrer">SolWhale Watch / Pro</a> &middot; <a href="https://solwhalelabs.github.io/solwhale-watch-pay/samples/" rel="noopener noreferrer">see sample reports</a></p>
-    <p class="muted small">Optional paid service from the same team. This free checker does not need it.</p>
-  </section>
+    <section class="card funnel">
+      <p><strong>Want a full token or wallet report?</strong> <a href="https://solwhalelabs.github.io/solwhale-watch-pay/" rel="noopener noreferrer">SolWhale Watch / Pro</a> &middot; <a href="https://solwhalelabs.github.io/solwhale-watch-pay/samples/" rel="noopener noreferrer">see sample reports</a></p>
+      <p class="muted small">Optional paid service from the same team. This free checker does not need it.</p>
+    </section>
 
-  <section aria-labelledby="what-h">
-    <h2 id="what-h">What it checks</h2>
-    <table>
-      <tr><th>Mint and freeze authority</th><td><code>MINT_AUTHORITY_LIVE</code>, <code>FREEZE_AUTHORITY_LIVE</code> (high). Present means someone can create new tokens or freeze holder accounts. A regulated stablecoin will normally raise both: read that as &ldquo;who controls it?&rdquo;, not as proof of a problem.</td></tr>
-      <tr><th>Token-2022 extensions</th><td>Transfer fee, transfer hook, permanent delegate, non-transferable, default-frozen accounts (high); mint close authority, pausable, metadata pointer authority (warn). The jsonParsed view is cross-checked against the raw account bytes. An extension this tool does not interpret is listed as <strong>not checked</strong>, never as clear.</td></tr>
-      <tr><th>Metadata</th><td>Whether the Metaplex (or Token-2022 embedded) metadata can still be changed. The metadata URI is recorded, never fetched.</td></tr>
-      <tr><th>Holder concentration</th><td>Top-10 wallets above 30% or the largest wallet above 10% of supply (high), over the 20 largest token accounts only, so shares are lower bounds. &ldquo;Program-controlled&rdquo; owners (pools, vaults, multisigs) are separated from wallets but cannot always be told apart.</td></tr>
-      <tr><th>LP burn</th><td>Only if you give a Raydium AMM v4 pool or an LP mint: how much of the LP supply sits at a burn address. Never reported as &ldquo;locked&rdquo;.</td></tr>
-      <tr><th>Age</th><td>Time since the oldest transaction signature the RPC returned. Nodes can prune history, so a token can look newer than it is; a capped scan is shown as a lower bound or as not determined.</td></tr>
-    </table>
-    <p class="muted">Thresholds and flag ids are the same as the <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">open-source command-line tool</a> (<a href="https://github.com/solwhalelabs/sol-token-check/blob/main/docs/CRITERIA.md" rel="noopener noreferrer">criteria</a>).</p>
+    <section aria-labelledby="what-h">
+      <h2 id="what-h">What it checks</h2>
+      <table>
+        <tr><th>Mint and freeze authority</th><td><code>MINT_AUTHORITY_LIVE</code>, <code>FREEZE_AUTHORITY_LIVE</code> (high). Present means someone can create new tokens or freeze holder accounts. A regulated stablecoin will normally raise both: read that as &ldquo;who controls it?&rdquo;, not as proof of a problem.</td></tr>
+        <tr><th>Token-2022 extensions</th><td>Transfer fee, transfer hook, permanent delegate, non-transferable, default-frozen accounts (high); mint close authority, pausable, metadata pointer authority (warn). The jsonParsed view is cross-checked against the raw account bytes. An extension this tool does not interpret is listed as <strong>not checked</strong>, never as clear.</td></tr>
+        <tr><th>Metadata</th><td>Whether the Metaplex (or Token-2022 embedded) metadata can still be changed. The metadata URI is recorded, never fetched.</td></tr>
+        <tr><th>Holder concentration</th><td>Top-10 wallets above 30% or the largest wallet above 10% of supply (high), over the 20 largest token accounts only, so shares are lower bounds. &ldquo;Program-controlled&rdquo; owners (pools, vaults, multisigs) are separated from wallets but cannot always be told apart.</td></tr>
+        <tr><th>LP burn</th><td>Only if you give a Raydium AMM v4 pool or an LP mint: how much of the LP supply sits at a burn address. Never reported as &ldquo;locked&rdquo;.</td></tr>
+        <tr><th>Age</th><td>Time since the oldest transaction signature the RPC returned. Nodes can prune history, so a token can look newer than it is; a capped scan is shown as a lower bound or as not determined.</td></tr>
+      </table>
+      <p class="muted">Thresholds and flag ids are the same as the <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">open-source command-line tool</a> (<a href="https://github.com/solwhalelabs/sol-token-check/blob/main/docs/CRITERIA.md" rel="noopener noreferrer">criteria</a>).</p>
 
-    <h2>What it does not do</h2>
-    <ul>
-      <li>It does not compute a score, a rating or a verdict, and it is not an audit.</li>
-      <li>It does not check creator or dev wallet share, bundled launches, honeypot or sell behaviour, liquidity depth, socials or creator history. Every report lists these under &ldquo;Not checked&rdquo;.</li>
-      <li>It does not detect LP locks or unlock dates, identify who an authority is, read a transfer-hook program, or fetch off-chain metadata.</li>
-      <li>Any check that cannot run (for example because the RPC refused the request) is shown as <strong>not checked</strong> with the reason. It is never shown as &ldquo;no flag&rdquo;.</li>
-    </ul>
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It does not compute a score, a rating or a verdict, and it is not an audit.</li>
+        <li>It does not check creator or dev wallet share, bundled launches, honeypot or sell behaviour, liquidity depth, socials or creator history. Every report lists these under &ldquo;Not checked&rdquo;.</li>
+        <li>It does not detect LP locks or unlock dates, identify who an authority is, read a transfer-hook program, or fetch off-chain metadata.</li>
+        <li>Any check that cannot run (for example because the RPC refused the request) is shown as <strong>not checked</strong> with the reason. It is never shown as &ldquo;no flag&rdquo;.</li>
+      </ul>
 
-    <h2>How it works</h2>
-    <ul>
-      <li>Facts are read at <code>finalized</code> commitment, at one moment in time, from one RPC node. Different nodes can disagree.</li>
-      <li>Only four read-only RPC methods are used: <code>getAccountInfo</code>, <code>getMultipleAccounts</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code>.</li>
-      <li>There is no wallet connection, no signing, no transaction, no account, no analytics, no cookies and no third-party scripts. Apart from loading this page from GitHub Pages (which sees your IP address, like any web host), the only network requests are the RPC calls above, made from your browser to the RPC URL.</li>
-      <li>Open source (MIT): <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">github.com/solwhalelabs/sol-token-check</a>. The same checks are available as a Python command-line tool.</li>
-    </ul>
-  </section>
+      <h2>How it works</h2>
+      <ul>
+        <li>Facts are read at <code>finalized</code> commitment, at one moment in time, from one RPC node. Different nodes can disagree.</li>
+        <li>Only four read-only RPC methods are used: <code>getAccountInfo</code>, <code>getMultipleAccounts</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code>.</li>
+        <li>There is no wallet connection, no signing, no transaction, no account, no analytics, no cookies and no third-party scripts. Apart from loading this page from GitHub Pages (which sees your IP address, like any web host), the only network requests are the RPC calls above, made from your browser to the RPC URL.</li>
+        <li>Open source (MIT): <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">github.com/solwhalelabs/sol-token-check</a>. The same checks are available as a Python command-line tool.</li>
+      </ul>
+    </section>
+  </div>
 </main>
+  <footer class="site-footer site-footer-simple">
+    <div class="wrap">
+      <div class="footer-simple">
+        <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g2)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="/solwhale-watch-pay/">Whale Watch</a>
+          <a href="/sol-token-check/">Token Check</a>
+          <a href="/#projects">Projects</a>
+          <a href="https://github.com/solwhalelabs" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <p class="footer-contact">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
+      </div>
+      <div class="footer-bottom">
+        <p>Made by <a href="https://github.com/solwhalelabs" rel="noopener noreferrer">SolWhale Labs</a>. MIT licensed.</p>
+        <p class="nfa">Not financial advice.</p>
+      </div>
+    </div>
+  </footer>
 
-<footer>
-  <p>Made by <a href="https://github.com/solwhalelabs" rel="noopener noreferrer">SolWhale Labs</a>. MIT licensed.</p>
-  <p class="muted small">Not financial advice. Facts from public on-chain data at one moment in time. No score, no verdict.</p>
-</footer>
 <script src="stc-util.js"></script>
 <script src="stc.js"></script>
 <script src="present.js"></script>

@@ -43,7 +43,7 @@ test("URL validation: https only (http only for localhost); host-only redaction"
   assert.strictEqual(STC.redactUrl("https://user:pw@rpc.example:8443/v2/KEY123?api-key=abc#frag"), "https://rpc.example");
 });
 
-test("default RPC is the keyless public node", () => {
+test("default RPC is the keyless PublicNode endpoint", () => {
   assert.strictEqual(STC.DEFAULT_RPC_URL, "https://solana-rpc.publicnode.com");
   assert.strictEqual(new STC.Rpc().url, STC.DEFAULT_RPC_URL);
 });

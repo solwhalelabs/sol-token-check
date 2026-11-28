@@ -94,7 +94,7 @@ class ConcentrationTests(NoNetworkTestCase):
     def test_zero_supply_skipped_and_rpc_refusal_propagates(self):
         c, flags = conc([], 0)
         self.assertEqual(c["status"], "skipped")
-        r = SynthRpc()  # no largest-accounts entry -> 429 like the public endpoint
+        r = SynthRpc()  # no largest-accounts entry -> 429 like the default Solana RPC endpoint
         with self.assertRaises(RpcError):
             checks.check_concentration(r, MINT, "100", 6)
 

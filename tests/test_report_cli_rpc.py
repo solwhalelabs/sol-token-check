@@ -54,7 +54,7 @@ class ReportTests(NoNetworkTestCase):
         self.assertEqual([f["severity"] for f in r["flags"]], sorted((f["severity"] for f in r["flags"]), key=lambda s: ("high", "warn", "info").index(s)))
         self.assertNotIn("score", r)
         self.assertNotIn("verdict", json.dumps(r).lower().replace("no score or verdict", ""))
-        # the public endpoint refused holders that day: reported as not checked, never guessed
+        # the default Solana RPC refused holders that day: reported as not checked, never guessed
         self.assertEqual(r["concentration"]["status"], "error")
         self.assertIn("CONCENTRATION_NOT_CHECKED", {f["id"] for f in r["flags"]})
         self.assertEqual(r["lp"]["status"], "unknown")

@@ -11,7 +11,7 @@ const { FixtureRpc } = require("./fixture_rpc.js");
 const ROOT = path.join(__dirname, "..", "..");
 const roundtrip = (x) => JSON.parse(JSON.stringify(x));
 
-// Real recorded public-RPC fixtures: the JS report must equal the Python report saved under examples/.
+// Real recorded Solana RPC fixtures: the JS report must equal the Python report saved under examples/.
 for (const name of ["usdc", "pyusd", "sol-pool"]) {
   test("recorded fixture " + name + ": JS report equals the Python report", async () => {
     const { rpc, meta } = FixtureRpc.named(name);

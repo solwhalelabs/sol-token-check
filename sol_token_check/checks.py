@@ -1,4 +1,4 @@
-"""The individual checks. Every function reads public RPC data and returns plain dicts.
+"""The individual checks. Every function reads Solana RPC data and returns plain dicts.
 Unknown stays unknown: nothing here guesses."""
 import base64
 import datetime as dt
@@ -585,7 +585,7 @@ def check_concentration(rpc, mint, supply_raw, decimals):
                               "Owners could not be resolved, so this figure may include pool or program accounts.",
                               checklist_item=7))
     flags.append(flag("HOLDERS_PARTIAL_VIEW", "info", "Holder data covers the 20 largest accounts only",
-                      "Public RPC does not return a full holder list, so concentration is based on the largest token "
+                      "The RPC does not return a full holder list, so concentration is based on the largest token "
                       "accounts. Supply split across many small accounts is not visible."))
     return out, flags
 
@@ -647,7 +647,7 @@ def check_lp(rpc, mint, lp_mint=None, raydium_pool=None):
     try:
         rows, resolved, note = resolve_holders(rpc, lp_mint)
     except RpcError as e:
-        return unknown("LP holders could not be read: %s. Free public RPCs often restrict getTokenLargestAccounts; "
+        return unknown("LP holders could not be read: %s. Free Solana RPC nodes often restrict getTokenLargestAccounts; "
                        "try another endpoint with --rpc-url." % str(e)[:200])
     if not resolved:
         return unknown("LP holders could not be resolved to owners: " + (note or "unknown error"))

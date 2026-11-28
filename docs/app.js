@@ -1,4 +1,4 @@
-// sol-token-check (web): the page. Reads a Solana token's public on-chain data through a read-only RPC and shows
+// sol-token-check (web): the page. Reads a Solana token's on-chain data through a read-only RPC and shows
 // facts and flags. No wallet, no signing, no storage, no analytics. All text is inserted with textContent, so strings
 // that come from the chain (token names, URIs) cannot inject markup.
 (function () {

@@ -7,7 +7,7 @@ const path = require("path");
 
 const DOCS = path.join(__dirname, "..", "..", "docs");
 const read = (f) => fs.readFileSync(path.join(DOCS, f), "utf8");
-const SERVED = ["index.html", "app.js", "present.js", "stc.js", "stc-util.js", "style.css"];
+const SERVED = ["index.html", "app.js", "present.js", "stc.js", "stc-util.js", "style.css", "swl.css"];
 const all = SERVED.map((f) => [f, read(f)]);
 
 test("page has a strict CSP: own scripts/styles only, no forms, no frames, no objects", () => {
@@ -20,7 +20,8 @@ test("page has a strict CSP: own scripts/styles only, no forms, no frames, no ob
   assert.match(csp, /base-uri 'none'/);
   assert.ok(!/unsafe-inline|unsafe-eval/.test(csp));
   assert.ok(!/\*/.test(csp.replace(/localhost:\*|127\.0\.0\.1:\*/g, "")), "no wildcard sources");
-  assert.ok(!/<form|<iframe|<object|<embed|<script src="http|<link[^>]+href="http|<img/i.test(html));
+  assert.ok(!/<form|<iframe|<object|<embed|<script src="http|<link[^>]+href="http/i.test(html));
+  assert.ok(!/<img[^>]+src="https?:/i.test(html), "no remote images");
   assert.ok(!/\son[a-z]+="/i.test(html), "no inline event handlers");
   assert.ok(!/<script>/i.test(html), "no inline scripts");
 });
@@ -67,7 +68,7 @@ test("no tip jar, and no wallet address on the web page other than public progra
 
 test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, honest limits", () => {
   const html = read("index.html");
-  assert.match(html, /Not financial advice\.<\/strong> This tool reports facts read from public on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
+  assert.match(html, /Not financial advice\.<\/strong> This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
   assert.match(html, /Made by <a href="https:\/\/github\.com\/solwhalelabs"[^>]*>SolWhale Labs<\/a>/);
   assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.github\.io\/solwhale-watch-pay\/"[^>]*>SolWhale Watch \/ Pro<\/a>/);
   assert.match(html, /finalized/);

@@ -24,6 +24,6 @@ LP_MIN_BURNED_PCT = 90.0  # treated as burned if at least this share sits at a b
 NEW_TOKEN_HOURS = 48
 RECENT_TOKEN_DAYS = 7
 
-DISCLAIMER = ("Not financial advice. This tool reports facts read from public on-chain data at one moment in time. "
+DISCLAIMER = ("Not financial advice. This tool reports facts read from on-chain data at one moment in time. "
               "A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. "
               "It is not an audit and gives no score or verdict.")

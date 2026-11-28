@@ -5,7 +5,7 @@
   "generated_at": "2026-11-28T12:58:39Z",
   "rpc_host": "https://api.mainnet-beta.solana.com",
   "mint": "So11111111111111111111111111111111111111112",
-  "disclaimer": "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+  "disclaimer": "Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
   "token": {
     "program": "SPL Token",
     "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -52,7 +52,7 @@
     },
     "lp_supply_raw": "60039813703542",
     "lp_supply_ui": "60039.813703542",
-    "reason": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+    "reason": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
   },
   "age": {
     "status": "capped",
@@ -80,7 +80,7 @@
       "id": "LP_UNKNOWN",
       "severity": "info",
       "title": "LP burn: unknown",
-      "explanation": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.",
+      "explanation": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.",
       "checklist_item": 5
     },
     {

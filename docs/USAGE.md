@@ -4,11 +4,11 @@ This is the command-line walkthrough for **sol-token-check**: install, every opt
 
 The flag table and what each check means live in the [README](../README.md). Thresholds are in [CRITERIA.md](CRITERIA.md). This page does not change those rules.
 
-> **Not financial advice.** This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+> **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
 
 The command is `sol-token-check` after `pip install .`, or `python3 -m sol_token_check` from a clone with no install. They are equivalent. The examples below use the module form so they work before an install.
 
-Saved reports under [`examples/`](../examples/) were recorded on 28 Nov 2026 from the default public RPC. Timestamps in those files are UTC (`…Z`). A live run against the same mint will differ: supply, signatures, and `generated_at` move, and an endpoint that allows `getTokenLargestAccounts` will also fill in holder and LP sections that were refused that day.
+Saved reports under [`examples/`](../examples/) were recorded on 28 Nov 2026 from the default Solana RPC. Timestamps in those files are UTC (`…Z`). A live run against the same mint will differ: supply, signatures, and `generated_at` move, and an endpoint that allows `getTokenLargestAccounts` will also fill in holder and LP sections that were refused that day.
 
 ## Install
 
@@ -46,7 +46,7 @@ The saved sample ([`examples/usdc.md`](../examples/usdc.md)) starts like this. I
 ```markdown
 # Token check: `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`
 
-> **Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.**
+> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.**
 
 Generated 2026-11-28T12:58:20Z from `https://api.mainnet-beta.solana.com` with sol-token-check 0.1.0. Read-only; no keys, no transactions.
 
@@ -59,7 +59,7 @@ Generated 2026-11-28T12:58:20Z from `https://api.mainnet-beta.solana.com` with s
 | Supply / decimals | 8805238811.258652 / 6 |
 | Mint authority | present (`BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG`) |
 | Freeze authority | present (`7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar`) |
-| Concentration | this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url. |
+| Concentration | this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url. |
 | Metadata | mutable; update authority `2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9` |
 | LP burn | unknown |
 | Age | unknown (paging capped on a busy mint; 2000 signatures spanned 0m, which is not a useful age) |
@@ -97,7 +97,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --rpc-url RPC_URL     public RPC URL (default: https://api.mainnet-
+  --rpc-url RPC_URL     Solana RPC URL (default: https://api.mainnet-
                         beta.solana.com; env SOL_RPC_URL). Only its host is
                         printed in reports.
   --json                print JSON instead of Markdown
@@ -166,7 +166,7 @@ Top-level keys in the saved USDC sample ([`examples/usdc.json`](../examples/usdc
   "generated_at": "2026-11-28T12:58:20Z",
   "rpc_host": "https://api.mainnet-beta.solana.com",
   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-  "disclaimer": "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+  "disclaimer": "Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
   "token": {
     "program": "SPL Token",
     "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -210,7 +210,7 @@ python3 -m sol_token_check EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v --rpc-ur
 error: RPC URL must be an http(s) URL
 ```
 
-Holder concentration and LP-burn percentages need an endpoint that allows `getTokenLargestAccounts`. The default public RPC often refuses that method (see [Troubleshooting](#troubleshooting)). Authorities, Token-2022 extensions, supply, metadata and age still run when that method is refused.
+Holder concentration and LP-burn percentages need an endpoint that allows `getTokenLargestAccounts`. The default Solana RPC often refuses that method (see [Troubleshooting](#troubleshooting)). Authorities, Token-2022 extensions, supply, metadata and age still run when that method is refused.
 
 ### `--raydium-pool` and `--lp-mint`
 
@@ -221,14 +221,14 @@ python3 -m sol_token_check So11111111111111111111111111111111111111112 \
   --raydium-pool 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2
 ```
 
-The saved sample ([`examples/sol-pool.md`](../examples/sol-pool.md)) recorded that real pool layout, but the public RPC still refused holder listing, so LP burn stayed `unknown`:
+The saved sample ([`examples/sol-pool.md`](../examples/sol-pool.md)) recorded that real pool layout, but the Solana RPC still refused holder listing, so LP burn stayed `unknown`:
 
 ```markdown
 | LP burn | unknown |
 ```
 
 ```
-- **[info] LP burn: unknown** (`LP_UNKNOWN`): LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+- **[info] LP burn: unknown** (`LP_UNKNOWN`): LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 ```
 
 If both flags are set and the addresses disagree, that is not a fatal error: LP burn is reported as `unknown` (`LP_UNKNOWN`) with a reason of the form `--lp-mint … does not match the pool's LP mint …`, and the rest of the report still runs. The same `LP_UNKNOWN` path is used when the pool account is missing, is not Raydium AMM v4, does not hold this token, or LP holders cannot be read.
@@ -247,7 +247,7 @@ python3 -m sol_token_check EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v --max-pa
 error: --max-pages must be between 1 and 50
 ```
 
-`NEW_TOKEN` (under 48 hours) and `RECENT_TOKEN` (under 7 days) are raised only when paging of the mint history completed. If paging is capped, the report says "at least" (or "unknown" on a busy mint whose scanned window is under an hour) and never raises `NEW_TOKEN`. Public RPC nodes can also prune history, which can overstate how new a token is.
+`NEW_TOKEN` (under 48 hours) and `RECENT_TOKEN` (under 7 days) are raised only when paging of the mint history completed. If paging is capped, the report says "at least" (or "unknown" on a busy mint whose scanned window is under an hour) and never raises `NEW_TOKEN`. Solana RPC nodes can also prune history, which can overstate how new a token is.
 
 ### `--timeout`
 
@@ -324,7 +324,7 @@ See the [README flag table](../README.md#what-it-checks) and [CRITERIA.md](CRITE
 
 ## Tests
 
-The unit tests do not use the network. They replay recorded public-RPC fixtures and hand-built holder and LP responses:
+The unit tests do not use the network. They replay recorded Solana RPC fixtures and hand-built holder and LP responses:
 
 ```bash
 python3 -m unittest discover -s tests -t .
@@ -332,4 +332,4 @@ python3 -m unittest discover -s tests -t .
 
 `scripts/record_example.py` is the only script that talks to an RPC. `scripts/regen_examples.py` rebuilds `examples/` from saved fixtures. `scripts/build_site.py` copies `examples/usdc.json` into the demo page and does not use the network.
 
-Holder and LP logic is tested against hand-built responses whose shape follows the Solana JSON-RPC documentation, not against a recorded live `getTokenLargestAccounts` response, because none could be recorded from the public endpoint. Treat those two checks as unverified against a live endpoint until you have run them on one that allows the method. See [`tests/fixtures/README.md`](../tests/fixtures/README.md).
+Holder and LP logic is tested against hand-built responses whose shape follows the Solana JSON-RPC documentation, not against a recorded live `getTokenLargestAccounts` response, because none could be recorded from the default Solana RPC endpoint. Treat those two checks as unverified against a live endpoint until you have run them on one that allows the method. See [`tests/fixtures/README.md`](../tests/fixtures/README.md).
