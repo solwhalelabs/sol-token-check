@@ -20,7 +20,9 @@ test("page has a strict CSP: own scripts/styles only, no forms, no frames, no ob
   assert.match(csp, /base-uri 'none'/);
   assert.ok(!/unsafe-inline|unsafe-eval/.test(csp));
   assert.ok(!/\*/.test(csp.replace(/localhost:\*|127\.0\.0\.1:\*/g, "")), "no wildcard sources");
-  assert.ok(!/<form|<iframe|<object|<embed|<script src="http|<link[^>]+href="http/i.test(html));
+  assert.ok(!/<form|<iframe|<object|<embed|<script src="http/i.test(html));
+  const offsiteLinks = [...html.matchAll(/<link[^>]+href="(https?:[^"]+)"/gi)].map((m) => m[1]).filter((u) => !u.startsWith("https://solwhalelabs.com/"));
+  assert.deepStrictEqual(offsiteLinks, [], "link href must be relative or on solwhalelabs.com");
   assert.ok(!/<img[^>]+src="https?:/i.test(html), "no remote images");
   assert.ok(!/\son[a-z]+="/i.test(html), "no inline event handlers");
   assert.ok(!/<script>/i.test(html), "no inline scripts");
@@ -68,9 +70,11 @@ test("no tip jar, and no wallet address on the web page other than public progra
 
 test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, honest limits", () => {
   const html = read("index.html");
-  assert.match(html, /Not financial advice\.<\/strong> This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
+  assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
   assert.match(html, /Made by <a href="https:\/\/github\.com\/solwhalelabs"[^>]*>SolWhale Labs<\/a>/);
-  assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.github\.io\/solwhale-watch-pay\/"[^>]*>SolWhale Watch \/ Pro<\/a>/);
+  assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/solwhale-watch-pay\/"[^>]*>Whale Watch reports<\/a>/);
+  assert.strictEqual((html.match(/financial advice/gi) || []).length, 1, "NFA only in the site-wide footer");
+  assert.match(html, /<p class="nfa">Not financial advice\.<\/p>/);
   assert.match(html, /finalized/);
   assert.match(html, /never shown as &ldquo;no flag&rdquo;/);
   assert.ok(!/guarantee|risk[- ]free|get rich|profit|moon|100x|hurry|limited time|act now|don't miss/i.test(html));
