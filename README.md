@@ -90,6 +90,8 @@ python3 -m pip install .
 sol-token-check --version
 ```
 
+A longer walkthrough — every option with sample output, exit codes, and troubleshooting — is in [`docs/USAGE.md`](docs/USAGE.md).
+
 ## Usage
 
 ```bash
@@ -110,13 +112,15 @@ python3 -m sol_token_check MINT --lp-mint LP_MINT_ADDRESS
 python3 -m sol_token_check MINT --json --out report.json --fail-on high
 ```
 
+Sample Markdown and JSON from the default public RPC (holder listing was refused that day) are in [`examples/`](examples/) and are walked through in [`docs/USAGE.md`](docs/USAGE.md).
+
 | Option | Meaning |
 |---|---|
 | `mint` | Token mint address (required). |
 | `--rpc-url` | RPC URL. Default `https://api.mainnet-beta.solana.com`, or the `SOL_RPC_URL` environment variable. Only the scheme and host are printed in reports, never the full URL, because RPC URLs often contain API keys. |
 | `--json` | Print JSON (`indent=2`) instead of Markdown. |
 | `--raydium-pool ADDR` | Raydium AMM v4 pool address, used to find that pool's LP mint and check it for burn. |
-| `--lp-mint ADDR` | LP token mint to check for burn. If both this and `--raydium-pool` are set, they must agree. |
+| `--lp-mint ADDR` | LP token mint to check for burn. If both this and `--raydium-pool` are set and they disagree, LP burn is reported as unknown (`LP_UNKNOWN`); the rest of the report still runs. |
 | `--max-pages N` | How many signature pages (1,000 signatures each) to scan for age. Default 5. The CLI rejects values outside 1–50 (exit 2). |
 | `--timeout SECONDS` | Per-request timeout. Default 20. |
 | `--out FILE` | Write the report to `FILE` instead of stdout. |
@@ -160,6 +164,16 @@ Other limits:
 `schema`, `tool`, `tool_version`, `generated_at`, `rpc_host`, `mint`, `disclaimer`, `token`, `authorities`, `token2022_extensions`, `metadata`, `concentration`, `lp`, `age`, `flags`, `flag_counts`, `not_checked`.
 
 Each flag has `id`, `severity`, `title` and `explanation`. Some flags also include a `checklist_item` integer. `flag_counts` is `{high, warn, info}`. `token2022_extensions` is `null` for an original SPL Token mint; each row has `name`, `assessment` (`flagged`, `not_flagged`, or `not_checked`), `risky` (true, false, or null when not checked), and `details`. There is no `score` or `verdict` field.
+
+## Troubleshooting
+
+The common cases:
+
+- **Holder and LP data missing** (`CONCENTRATION_NOT_CHECKED` and/or `LP_UNKNOWN`), with HTTP 429 and "method limit 0": the default public RPC often refuses `getTokenLargestAccounts`. Pass `--rpc-url` (or set `SOL_RPC_URL`) to an endpoint that allows that method. Authorities, extensions, supply, metadata and age still run.
+- **`error: mint is not a valid Solana address` (exit 2):** the mint argument is not a valid pubkey. The tool rejects it before talking to an RPC.
+- **Exit code 1 with a report still written:** `--fail-on` matched. The report is written first; 1 means a flag of that severity or worse was raised, not that the run crashed.
+
+The full list of error strings, exit codes, and Token-2022 / age / LP cases is in [`docs/USAGE.md`](docs/USAGE.md#troubleshooting).
 
 ## Testing
 
