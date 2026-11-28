@@ -1,6 +1,6 @@
 {
 "calls": {
-"getAccountInfo|[\"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2\",{\"encoding\":\"base64\"}]": {
+"getAccountInfo|[\"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2\",{\"commitment\":\"finalized\",\"encoding\":\"base64\"}]": {
 "result": {
 "context": {
 "apiVersion": "4.4.2",
@@ -19,7 +19,7 @@
 }
 }
 },
-"getAccountInfo|[\"6dM4TqWyWJsbx7obrdLcviBkTafD5E8av61zfU6jq57X\",{\"encoding\":\"base64\"}]": {
+"getAccountInfo|[\"6dM4TqWyWJsbx7obrdLcviBkTafD5E8av61zfU6jq57X\",{\"commitment\":\"finalized\",\"encoding\":\"base64\"}]": {
 "result": {
 "context": {
 "apiVersion": "4.4.2",
@@ -38,7 +38,7 @@
 }
 }
 },
-"getAccountInfo|[\"8HoQnePLqPj4M7PUDzfw8e3Ymdwgc7NLGnaTUapubyvu\",{\"encoding\":\"jsonParsed\"}]": {
+"getAccountInfo|[\"8HoQnePLqPj4M7PUDzfw8e3Ymdwgc7NLGnaTUapubyvu\",{\"commitment\":\"finalized\",\"encoding\":\"jsonParsed\"}]": {
 "result": {
 "context": {
 "apiVersion": "4.4.2",
@@ -67,7 +67,7 @@
 }
 }
 },
-"getAccountInfo|[\"So11111111111111111111111111111111111111112\",{\"encoding\":\"jsonParsed\"}]": {
+"getAccountInfo|[\"So11111111111111111111111111111111111111112\",{\"commitment\":\"finalized\",\"encoding\":\"jsonParsed\"}]": {
 "result": {
 "context": {
 "apiVersion": "4.4.2",

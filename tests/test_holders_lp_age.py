@@ -165,7 +165,7 @@ class LpTests(NoNetworkTestCase):
         pool = meta["raydium_pool"]
         from sol_token_check.checks import parse_raydium_amm_v4
         import base64
-        val = rpc.call("getAccountInfo", [pool, {"encoding": "base64"}])["value"]
+        val = rpc.call("getAccountInfo", [pool, {"encoding": "base64", "commitment": "finalized"}])["value"]
         parsed = parse_raydium_amm_v4(base64.b64decode(val["data"][0]))
         self.assertEqual(parsed["base_mint"], "So11111111111111111111111111111111111111112")
         self.assertEqual(parsed["quote_mint"], "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v")

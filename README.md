@@ -15,7 +15,7 @@ Severities are attention levels, not verdicts. A regulated stablecoin, for examp
 
 | Flag id | What it means | Severity | Data source |
 |---|---|---|---|
-| `MINT_AUTHORITY_LIVE` | A mint authority is present and can create new tokens. | high | Mint account (`getAccountInfo`, jsonParsed) |
+| `MINT_AUTHORITY_LIVE` | A mint authority is present and can create new tokens. | high | Mint account (`getAccountInfo`, jsonParsed, `finalized`) |
 | `FREEZE_AUTHORITY_LIVE` | A freeze authority is present and can freeze any holder's token account. | high | Same mint account |
 | `T22_TRANSFER_FEE` | Token-2022 transfer fee: a fee in basis points is set, or the fee is 0 now but a config authority can change it. | high if the older or newer fee is above 0 bps; warn if the fee is 0 bps and a config authority is set | Token-2022 `transferFeeConfig` on the mint |
 | `T22_TRANSFER_HOOK` | A transfer-hook program is set, or only an authority that can set one is present. The hook program's code is not read. | high if a hook program id is set; warn if only an authority is set | Token-2022 `transferHook` |
@@ -24,12 +24,16 @@ Severities are attention levels, not verdicts. A regulated stablecoin, for examp
 | `DEFAULT_ACCOUNT_FROZEN` | New token accounts are created frozen and must be thawed before they can move tokens. | high | Token-2022 `defaultAccountState` is `frozen` |
 | `MINT_CLOSE_AUTHORITY` | An authority can close the mint account once supply is 0. | warn | Token-2022 `mintCloseAuthority` |
 | `T22_PAUSABLE` | A pause authority can halt transfers and mints. | warn | Token-2022 `pausableConfig` |
+| `T22_UNASSESSED` | A Token-2022 extension is present that this tool does not interpret (for example confidential-transfer, interest-bearing, or scaled-UI-amount). It is listed as not checked, never as "not flagged". | warn | jsonParsed and/or raw TLV |
+| `T22_EXTENSION_MISMATCH` | The raw TLV list and the RPC's jsonParsed list of extensions disagree, or the raw TLV could not be fully parsed. Raw-only types are treated as not checked. | warn | jsonParsed crossed with raw `getAccountInfo` (base64) |
+| `T22_RAW_NOT_CHECKED` | The raw mint account could not be read, so extensions come from jsonParsed only. | info | Raw `getAccountInfo` |
 | `TOP10_CONCENTRATION` | Combined share of the 10 largest *wallet* holders (excluding program-controlled and burn addresses) is above 30% of total supply. If owners could not be resolved, the same 30% line is applied to all visible accounts and the severity is warn. | high, or warn if owners are unresolved | `getTokenLargestAccounts` (at most the 20 largest token accounts, `finalized`) and owner resolution via `getMultipleAccounts` |
 | `TOP1_HOLDER` | The largest single *wallet* holder (excluding program-controlled and burn addresses) is above 10% of total supply. Not raised when owners are unresolved. | high | Same holder listing |
 | `TOP_HOLDER_IS_PROGRAM` | The single largest holder is a program-controlled address (a PDA, or an account owned by a program). That may be a pool or bonding curve, or a multisig or vesting vault; the tool cannot tell which. | info | Same holder listing |
 | `HOLDERS_PARTIAL_VIEW` | A reminder that only the 20 largest token accounts are visible, so reported shares are lower bounds. Raised whenever concentration is measured (supply is not 0). | info | Limit of `getTokenLargestAccounts` |
 | `CONCENTRATION_NOT_CHECKED` | The concentration check failed. The usual cause on the default public RPC is that `getTokenLargestAccounts` was refused (see [RPC requirements](#rpc-requirements-and-limits)). | info | Check wrapper |
 | `METADATA_MUTABLE` | Metaplex metadata is mutable, or Token-2022 embedded metadata has an update authority. | warn | Derived Metaplex metadata account (hand-parsed) or the Token-2022 `tokenMetadata` extension |
+| `METADATA_POINTER_AUTHORITY` | A Token-2022 `metadataPointer` authority is set and can retarget the account that holds the name, symbol and URI. | warn | `metadataPointer` on the mint (jsonParsed or raw TLV) |
 | `METADATA_IMMUTABLE` | Metaplex metadata can no longer be changed. | info | Metaplex metadata account |
 | `METADATA_NOT_FOUND` | No Metaplex metadata account at the derived address, and no Token-2022 embedded metadata. Mutability is then unknown, not "none". | info | `getAccountInfo` on the metadata PDA |
 | `LP_BURNED` | At least 90% of the *current* LP mint supply sits at a burn address. | info | `--raydium-pool` (Raydium AMM v4 only) or `--lp-mint`, then the LP mint and `getTokenLargestAccounts` |
@@ -49,7 +53,7 @@ Program is reported as `SPL Token` or `Token-2022` from the mint account's owner
 
 "Program-controlled" means a PDA or an account whose owner is not the System Program. That includes AMM pools and bonding curves, but also multisigs, vesting and staking vaults, so the "excluding program-controlled" concentration figures are a lower bound. Exchange wallets look like ordinary wallets. Burn owners are only the Solana incinerator (`1nc1nerator11111111111111111111111111111111`) and the System Program address (`11111111111111111111111111111111`).
 
-Token-2022 extensions that the RPC returns but this tool does not interpret (for example `metadataPointer` or confidential-transfer extensions) are still listed in the report's extension table and are not flagged. A transfer-hook program, when present, is named but its code is not read.
+Token-2022 extensions are taken from the RPC's jsonParsed view and cross-checked against a raw TLV parse of the same mint account (base64; the account-type byte sits at offset 165 on an extended mint, and TLV follows it). An extension this tool does not interpret (for example confidential-transfer, interest-bearing, or scaled-UI-amount) is listed as **not checked**, never as "not flagged", and raises `T22_UNASSESSED`. If the two views disagree, or a raw type is missing from jsonParsed, the report raises `T22_EXTENSION_MISMATCH` and treats raw-only types as not checked. A `metadataPointer` authority is treated as a way to change metadata and raises `METADATA_POINTER_AUTHORITY`. A transfer-hook program, when present, is named but its code is not read.
 
 Metadata is taken from Token-2022 embedded metadata if that extension is present, otherwise from the derived Metaplex Token Metadata account. The metadata URI is recorded, not fetched. If neither source exists, metadata is "not found" — not "none".
 
@@ -133,7 +137,7 @@ Saved sample reports (generated from the default public RPC, which refused holde
 
 ## RPC requirements and limits
 
-The methods this tool actually calls are `getAccountInfo`, `getMultipleAccounts`, `getTokenLargestAccounts`, and `getSignaturesForAddress`. All are read-only. Writes, signing, and `sendTransaction` are not used.
+The methods this tool actually calls are `getAccountInfo`, `getMultipleAccounts`, `getTokenLargestAccounts`, and `getSignaturesForAddress`. All are read-only, and every call requests `commitment: finalized`. Writes, signing, and `sendTransaction` are not used. For a Token-2022 mint, `getAccountInfo` is also called with `encoding: base64` so extensions can be read from raw TLV as well as jsonParsed.
 
 **The default public RPC may refuse holder data.** When this package's sample fixtures were recorded, `https://api.mainnet-beta.solana.com` answered every `getTokenLargestAccounts` call with HTTP 429 and `x-ratelimit-method-limit: 0` ("method limit 0"). That call is what feeds **holder concentration** and **LP burn**. When it is refused, the tool fails that call immediately (it does not retry a method the endpoint does not allow), marks those checks "not checked" or "unknown", explains the 429, and carries on. Authorities, Token-2022 extensions, supply, metadata and age still run on the public endpoint.
 
@@ -155,7 +159,7 @@ Other limits:
 
 `schema`, `tool`, `tool_version`, `generated_at`, `rpc_host`, `mint`, `disclaimer`, `token`, `authorities`, `token2022_extensions`, `metadata`, `concentration`, `lp`, `age`, `flags`, `flag_counts`, `not_checked`.
 
-Each flag has `id`, `severity`, `title` and `explanation`. Some flags also include a `checklist_item` integer. `flag_counts` is `{high, warn, info}`. `token2022_extensions` is `null` for an original SPL Token mint. There is no `score` or `verdict` field.
+Each flag has `id`, `severity`, `title` and `explanation`. Some flags also include a `checklist_item` integer. `flag_counts` is `{high, warn, info}`. `token2022_extensions` is `null` for an original SPL Token mint; each row has `name`, `assessment` (`flagged`, `not_flagged`, or `not_checked`), `risky` (true, false, or null when not checked), and `details`. There is no `score` or `verdict` field.
 
 ## Testing
 

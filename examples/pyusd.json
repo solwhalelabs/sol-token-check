@@ -23,6 +23,7 @@
   "token2022_extensions": [
     {
       "name": "mintCloseAuthority",
+      "assessment": "flagged",
       "risky": true,
       "details": {
         "close_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk"
@@ -30,6 +31,7 @@
     },
     {
       "name": "permanentDelegate",
+      "assessment": "flagged",
       "risky": true,
       "details": {
         "delegate": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk"
@@ -37,6 +39,7 @@
     },
     {
       "name": "transferFeeConfig",
+      "assessment": "flagged",
       "risky": true,
       "details": {
         "older_fee_bps": 0,
@@ -48,16 +51,25 @@
     },
     {
       "name": "confidentialTransferMint",
-      "risky": false,
-      "details": null
+      "assessment": "not_checked",
+      "risky": null,
+      "details": {
+        "reason": "This tool does not interpret this extension; listed as not checked, not as clear.",
+        "source": "jsonParsed"
+      }
     },
     {
       "name": "confidentialTransferFeeConfig",
-      "risky": false,
-      "details": null
+      "assessment": "not_checked",
+      "risky": null,
+      "details": {
+        "reason": "This tool does not interpret this extension; listed as not checked, not as clear.",
+        "source": "jsonParsed"
+      }
     },
     {
       "name": "transferHook",
+      "assessment": "flagged",
       "risky": true,
       "details": {
         "authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
@@ -66,13 +78,20 @@
     },
     {
       "name": "metadataPointer",
-      "risky": false,
-      "details": null
+      "assessment": "flagged",
+      "risky": true,
+      "details": {
+        "authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+        "metadata_address": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"
+      }
     },
     {
       "name": "tokenMetadata",
-      "risky": false,
-      "details": null
+      "assessment": "flagged",
+      "risky": true,
+      "details": {
+        "update_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk"
+      }
     }
   ],
   "metadata": {
@@ -145,11 +164,29 @@
       "checklist_item": 3
     },
     {
+      "id": "T22_UNASSESSED",
+      "severity": "warn",
+      "title": "Token-2022 extension confidentialTransferMint was not assessed",
+      "explanation": "The confidentialTransferMint extension is present (jsonParsed) but this tool does not interpret it, so it is not treated as clear. It may affect transfers, displayed amounts, or hidden balances."
+    },
+    {
+      "id": "T22_UNASSESSED",
+      "severity": "warn",
+      "title": "Token-2022 extension confidentialTransferFeeConfig was not assessed",
+      "explanation": "The confidentialTransferFeeConfig extension is present (jsonParsed) but this tool does not interpret it, so it is not treated as clear. It may affect transfers, displayed amounts, or hidden balances."
+    },
+    {
       "id": "T22_TRANSFER_HOOK",
       "severity": "warn",
       "title": "Transfer hook extension present, no program set now",
       "explanation": "No hook program is set, but 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can set one.",
       "checklist_item": 3
+    },
+    {
+      "id": "METADATA_POINTER_AUTHORITY",
+      "severity": "warn",
+      "title": "Metadata pointer authority is set",
+      "explanation": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can change the Token-2022 metadata pointer, which can retarget the account that holds the token's name, symbol and URI."
     },
     {
       "id": "METADATA_MUTABLE",
@@ -180,7 +217,7 @@
   ],
   "flag_counts": {
     "high": 3,
-    "warn": 4,
+    "warn": 7,
     "info": 3
   },
   "not_checked": [

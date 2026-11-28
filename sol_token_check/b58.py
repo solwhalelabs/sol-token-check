@@ -46,7 +46,9 @@ def on_curve(key32):
     den = (_D * y * y + 1) % _P
     x2 = num * pow(den, -1, _P) % _P
     if x2 == 0:
-        return True
+        # Identity (x = 0): the compressed-point sign bit must be 0. A sign bit of 1 is an
+        # invalid encoding and is treated as off-curve (same rule as a standard ed25519 check).
+        return (key32[31] >> 7) == 0
     return pow(x2, (_P - 1) // 2, _P) == 1
 
 

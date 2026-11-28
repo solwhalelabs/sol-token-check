@@ -24,11 +24,15 @@ These thresholds and flag names are documented here so reports stay consistent. 
 | `DEFAULT_ACCOUNT_FROZEN` | high | new token accounts start frozen |
 | `MINT_CLOSE_AUTHORITY` | warn | mint close authority set |
 | `T22_PAUSABLE` | warn | pausable extension |
+| `T22_UNASSESSED` | warn | a Token-2022 extension is present that this tool does not interpret; listed as not checked, never as clear |
+| `T22_EXTENSION_MISMATCH` | warn | jsonParsed and raw TLV extension lists disagree, or raw TLV could not be fully parsed |
+| `T22_RAW_NOT_CHECKED` | info | the raw mint account could not be read |
 | `TOP10_CONCENTRATION` | high above 30% (warn if owners could not be resolved) | top-10 holders excluding program-controlled and burn addresses |
 | `TOP1_HOLDER` | high above 10% | largest single non-program holder |
 | `TOP_HOLDER_IS_PROGRAM` | info | largest holder is a program-controlled address |
 | `HOLDERS_PARTIAL_VIEW` | info | only the 20 largest token accounts are visible |
 | `METADATA_MUTABLE` | warn | Metaplex `is_mutable` true (or Token-2022 embedded metadata has an update authority) |
+| `METADATA_POINTER_AUTHORITY` | warn | Token-2022 metadata pointer has an authority that can retarget metadata |
 | `METADATA_IMMUTABLE` | info | Metaplex metadata can no longer be changed |
 | `METADATA_NOT_FOUND` | info | no Metaplex or Token-2022 embedded metadata |
 | `LP_BURNED` | info | at least 90% of the supplied LP mint's current supply sits at a burn address |

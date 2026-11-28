@@ -28,9 +28,91 @@ def fmt_amount(raw, decimals):
 
 # --------------------------------------------------------------------------- mint
 
+
+# Token-2022 ExtensionType u16 tags (spl-token-2022). jsonParsed uses the same camelCase names;
+# "pausableConfig" / "scaledUiAmountConfig" are accepted as aliases of "pausable" / "scaledUiAmount".
+EXTENSION_TYPE_NAME = {
+    1: "transferFeeConfig", 2: "transferFeeAmount", 3: "mintCloseAuthority",
+    4: "confidentialTransferMint", 5: "confidentialTransferAccount", 6: "defaultAccountState",
+    7: "immutableOwner", 8: "memoTransfer", 9: "nonTransferable", 10: "interestBearingConfig",
+    11: "cpiGuard", 12: "permanentDelegate", 13: "nonTransferableAccount", 14: "transferHook",
+    15: "transferHookAccount", 16: "confidentialTransferFeeConfig", 17: "confidentialTransferFeeAmount",
+    18: "metadataPointer", 19: "tokenMetadata", 20: "groupPointer", 21: "tokenGroup",
+    22: "groupMemberPointer", 23: "tokenGroupMember", 24: "confidentialMintBurn",
+    25: "scaledUiAmount", 26: "pausable", 27: "pausableAccount", 28: "permissionedBurn",
+}
+EXTENSION_NAME_TYPE = {v: k for k, v in EXTENSION_TYPE_NAME.items()}
+EXTENSION_NAME_TYPE["pausableConfig"] = 26
+EXTENSION_NAME_TYPE["scaledUiAmountConfig"] = 25
+
+# Extensions this tool interprets (flags or an explicit "not flagged" after a check).
+INTERPRETED_EXTENSIONS = {
+    "transferFeeConfig", "transferHook", "permanentDelegate", "defaultAccountState",
+    "nonTransferable", "mintCloseAuthority", "pausable", "pausableConfig",
+    "metadataPointer", "tokenMetadata",
+}
+
+MINT_BASE_SIZE = 82
+# Token-2022 pads a mint to the token-account size (165) so the account-type byte sits at
+# the same offset as on token accounts; TLV follows that byte. A short account (82 + 1 + TLV)
+# is also accepted.
+T22_ACCOUNT_TYPE_OFFSET = 165
+
+
+def rpc_config(encoding, **extra):
+    """Every account read uses finalized commitment (F-03)."""
+    cfg = {"encoding": encoding, "commitment": "finalized"}
+    cfg.update(extra)
+    return cfg
+
+
+def parse_t22_tlv(raw):
+    """Parse Token-2022 TLV from raw mint account bytes. Returns (entries, status, note).
+    Each entry is {type_id, name, length, data}. status is ok | no_extensions | error."""
+    if not raw or len(raw) <= MINT_BASE_SIZE:
+        return [], "no_extensions", None
+    if len(raw) > T22_ACCOUNT_TYPE_OFFSET:
+        type_at, tlv_at = T22_ACCOUNT_TYPE_OFFSET, T22_ACCOUNT_TYPE_OFFSET + 1
+    else:
+        type_at, tlv_at = MINT_BASE_SIZE, MINT_BASE_SIZE + 1
+    account_type = raw[type_at]
+    # 0 = Uninitialized (sometimes left as padding in the type-byte slot on short accounts),
+    # 1 = Mint. Either way, walk TLV if any bytes follow.
+    entries, i = [], tlv_at
+    try:
+        while i + 4 <= len(raw):
+            typ, length = struct.unpack_from("<HH", raw, i)
+            if typ == 0:  # Uninitialized / padding
+                if length == 0:
+                    i += 4
+                    if all(b == 0 for b in raw[i:]):
+                        break
+                    continue
+                if i + 4 + length > len(raw):
+                    return entries, "error", "TLV padding entry overruns the account"
+                i += 4 + length
+                continue
+            if i + 4 + length > len(raw):
+                return entries, "error", "TLV entry type %d length %d overruns the account" % (typ, length)
+            data = bytes(raw[i + 4:i + 4 + length])
+            name = EXTENSION_TYPE_NAME.get(typ) or "unknown_type_%d" % typ
+            entries.append({"type_id": typ, "name": name, "length": length, "data": data})
+            i += 4 + length
+    except (struct.error, ValueError) as e:
+        return entries, "error", "TLV parse failed: %s" % e
+    return entries, "ok", "account_type=%d" % account_type
+
+
+def _nonzero_pubkey(data):
+    """OptionalNonZeroPubkey: 32 bytes, all zeros means None."""
+    if not data or len(data) < 32 or data[:32] == b"\x00" * 32:
+        return None
+    return b58encode(data[:32])
+
+
 def fetch_mint(rpc, mint):
-    """getAccountInfo(jsonParsed) -> parsed mint facts. Raises RpcError if it is not a mint."""
-    res = rpc.call("getAccountInfo", [mint, {"encoding": "jsonParsed"}])
+    """getAccountInfo(jsonParsed, finalized) plus, for Token-2022, a raw TLV cross-check."""
+    res = rpc.call("getAccountInfo", [mint, rpc_config("jsonParsed")])
     val = (res or {}).get("value")
     if not val:
         raise RpcError("account not found on this RPC (wrong address, wrong cluster, or closed)")
@@ -44,7 +126,8 @@ def fetch_mint(rpc, mint):
     info = parsed["info"]
     decimals = int(info.get("decimals", 0))
     supply_raw = int(info.get("supply", "0"))
-    return {
+    parsed_exts = info.get("extensions") or []
+    out = {
         "program": "Token-2022" if owner == C.TOKEN_2022_PROGRAM else "SPL Token",
         "program_id": owner,
         "decimals": decimals,
@@ -53,8 +136,30 @@ def fetch_mint(rpc, mint):
         "is_initialized": bool(info.get("isInitialized", True)),
         "mint_authority": info.get("mintAuthority"),
         "freeze_authority": info.get("freezeAuthority"),
-        "extensions": info.get("extensions") or [],
+        "extensions": parsed_exts,
+        "raw_extensions": [],
+        "raw_status": "not_applicable",
     }
+    if owner != C.TOKEN_2022_PROGRAM:
+        return out
+    try:
+        raw_res = rpc.call("getAccountInfo", [mint, rpc_config("base64")])
+        raw_val = (raw_res or {}).get("value")
+        if not raw_val or not raw_val.get("data"):
+            out["raw_status"] = "unavailable"
+            out["raw_note"] = "Raw mint account was empty; extensions are taken from jsonParsed only."
+            return out
+        raw = base64.b64decode(raw_val["data"][0])
+    except (RpcError, ValueError, TypeError, IndexError) as e:
+        out["raw_status"] = "unavailable"
+        out["raw_note"] = "Raw mint account could not be read (%s); extensions are taken from jsonParsed only." % (str(e)[:120],)
+        return out
+    entries, status, note = parse_t22_tlv(raw)
+    out["raw_extensions"] = [{"type_id": e["type_id"], "name": e["name"], "length": e["length"]} for e in entries]
+    out["raw_status"] = status
+    out["raw_note"] = note
+    out["_raw_entries"] = entries  # used by token2022_checks; stripped before the report is saved
+    return out
 
 
 def mint_flags(m):
@@ -78,13 +183,39 @@ def _bps(fee):
         return 0
 
 
-def token2022_checks(exts):
-    """Returns (extension_table, flags). Only called for Token-2022 mints."""
-    table, flags = [], []
-    for e in exts:
+def _canon_ext_name(name):
+    if name == "pausableConfig":
+        return "pausable"
+    if name == "scaledUiAmountConfig":
+        return "scaledUiAmount"
+    return name
+
+
+def _assessment_row(name, assessment, detail=None, type_id=None):
+    return {"name": name, "assessment": assessment, "risky": True if assessment == "flagged" else
+            (False if assessment == "not_flagged" else None), "details": detail,
+            **({"type_id": type_id} if type_id is not None else {})}
+
+
+def token2022_checks(exts, raw_entries=None, raw_status=None, raw_note=None):
+    """Returns (extension_table, flags). Only called for Token-2022 mints.
+
+    Uninterpreted extensions are marked not_checked (never "not flagged"). metadataPointer
+    authority is treated as a mutability path. raw_entries, when present, are cross-checked
+    against jsonParsed; a raw-only type is listed as not checked, and a disagreement is flagged.
+    """
+    table, flags, seen = [], [], set()
+
+    def add_unassessed(name, source, type_id=None):
+        table.append(_assessment_row(name, "not_checked", {"reason": "This tool does not interpret this extension; listed as not checked, not as clear.", "source": source}, type_id))
+        flags.append(flag("T22_UNASSESSED", "warn", "Token-2022 extension %s was not assessed" % name,
+                          "The %s extension is present (%s) but this tool does not interpret it, so it is not treated as clear. "
+                          "It may affect transfers, displayed amounts, or hidden balances." % (name, source)))
+
+    for e in exts or []:
         name = e.get("extension", "?")
         st = e.get("state") or {}
-        risky = True
+        seen.add(_canon_ext_name(name))
         detail = None
         if name == "transferFeeConfig":
             older, newer = _bps(st.get("olderTransferFee")), _bps(st.get("newerTransferFee"))
@@ -96,12 +227,14 @@ def token2022_checks(exts):
                 flags.append(flag("T22_TRANSFER_FEE", "high", "Transfer fee is set",
                                   "Every transfer withholds a fee (%s bps older config, %s bps newer config; 100 bps = 1%%). "
                                   "Which one applies depends on the current epoch." % (older, newer), checklist_item=3))
+                table.append(_assessment_row(name, "flagged", detail))
             elif st.get("transferFeeConfigAuthority"):
                 flags.append(flag("T22_TRANSFER_FEE", "warn", "Transfer fee extension present, fee is 0 now",
                                   "The fee is 0 bps today, but %s can change it. A new fee takes effect only from a later "
                                   "epoch, not immediately." % st["transferFeeConfigAuthority"], checklist_item=3))
+                table.append(_assessment_row(name, "flagged", detail))
             else:
-                risky = False
+                table.append(_assessment_row(name, "not_flagged", detail))
         elif name == "transferHook":
             pid = st.get("programId")
             detail = {"authority": st.get("authority"), "program_id": pid}
@@ -109,11 +242,13 @@ def token2022_checks(exts):
                 flags.append(flag("T22_TRANSFER_HOOK", "high", "Transfer hook program is set",
                                   "Program %s runs on every transfer and can make transfers fail or add behaviour. "
                                   "This tool does not read that program's code." % pid, checklist_item=3))
+                table.append(_assessment_row(name, "flagged", detail))
             elif st.get("authority"):
                 flags.append(flag("T22_TRANSFER_HOOK", "warn", "Transfer hook extension present, no program set now",
                                   "No hook program is set, but %s can set one." % st["authority"], checklist_item=3))
+                table.append(_assessment_row(name, "flagged", detail))
             else:
-                risky = False
+                table.append(_assessment_row(name, "not_flagged", detail))
         elif name == "permanentDelegate":
             d = st.get("delegate")
             detail = {"delegate": d}
@@ -121,22 +256,25 @@ def token2022_checks(exts):
                 flags.append(flag("PERMANENT_DELEGATE", "high", "Permanent delegate is set",
                                   "%s can transfer or burn tokens from ANY holder's account without asking." % d,
                                   checklist_item=3))
+                table.append(_assessment_row(name, "flagged", detail))
             else:
-                risky = False
+                table.append(_assessment_row(name, "not_flagged", detail))
         elif name == "defaultAccountState":
-            s = st.get("accountState")
-            detail = {"account_state": s}
-            if s == "frozen":
+            state = st.get("accountState")
+            detail = {"account_state": state}
+            if state == "frozen":
                 flags.append(flag("DEFAULT_ACCOUNT_FROZEN", "high", "New token accounts start frozen",
                                   "Every new token account is created frozen and must be thawed by the freeze authority "
                                   "before it can move tokens. The freeze authority decides who can use the token."))
+                table.append(_assessment_row(name, "flagged", detail))
             else:
-                risky = False
+                table.append(_assessment_row(name, "not_flagged", detail))
         elif name == "nonTransferable":
             detail = {}
             flags.append(flag("NON_TRANSFERABLE", "high", "Token is non-transferable",
                               "Holders cannot transfer this token to another wallet (only burn it). Intended for soulbound "
                               "tokens; for a tradeable asset it means it cannot be sold.", checklist_item=3))
+            table.append(_assessment_row(name, "flagged", detail))
         elif name == "mintCloseAuthority":
             c = st.get("closeAuthority")
             detail = {"close_authority": c}
@@ -144,16 +282,74 @@ def token2022_checks(exts):
                 flags.append(flag("MINT_CLOSE_AUTHORITY", "warn", "Mint close authority is set",
                                   "%s can close the mint account once its supply is 0, which removes the token's mint "
                                   "record from the chain." % c))
+                table.append(_assessment_row(name, "flagged", detail))
             else:
-                risky = False
-        elif name == "pausableConfig":
+                table.append(_assessment_row(name, "not_flagged", detail))
+        elif name in ("pausableConfig", "pausable"):
             detail = {"authority": st.get("authority")}
             flags.append(flag("T22_PAUSABLE", "warn", "Pausable extension present",
                               "The pause authority can halt all transfers and mints. Included because it has a similar "
                               "effect to a freeze."))
+            table.append(_assessment_row(name, "flagged", detail))
+        elif name == "metadataPointer":
+            auth = st.get("authority")
+            detail = {"authority": auth, "metadata_address": st.get("metadataAddress")}
+            if auth:
+                flags.append(flag("METADATA_POINTER_AUTHORITY", "warn", "Metadata pointer authority is set",
+                                  "%s can change the Token-2022 metadata pointer, which can retarget the account that "
+                                  "holds the token's name, symbol and URI." % auth))
+                table.append(_assessment_row(name, "flagged", detail))
+            else:
+                table.append(_assessment_row(name, "not_flagged", detail))
+        elif name == "tokenMetadata":
+            ua = st.get("updateAuthority")
+            detail = {"update_authority": ua}
+            # Mutability is also flagged from check_metadata so we don't raise METADATA_MUTABLE twice here.
+            table.append(_assessment_row(name, "flagged" if ua else "not_flagged", detail))
         else:
-            risky = False
-        table.append({"name": name, "risky": risky, "details": detail})
+            add_unassessed(name, "jsonParsed")
+
+    # Raw TLV cross-check
+    if raw_status == "unavailable":
+        flags.append(flag("T22_RAW_NOT_CHECKED", "info", "Raw Token-2022 extensions could not be read",
+                          raw_note or "The raw mint account was not available, so extensions come from jsonParsed only."))
+    elif raw_status == "error":
+        flags.append(flag("T22_EXTENSION_MISMATCH", "warn", "Raw Token-2022 TLV could not be fully parsed",
+                          raw_note or "The raw extension list may be incomplete."))
+    elif raw_entries is not None and raw_status in ("ok", "no_extensions"):
+        raw_names = {_canon_ext_name(e["name"]) for e in raw_entries}
+        parsed_names = seen
+        only_raw = sorted(raw_names - parsed_names)
+        only_parsed = sorted(parsed_names - raw_names)
+        if only_raw or only_parsed:
+            flags.append(flag("T22_EXTENSION_MISMATCH", "warn", "jsonParsed and raw Token-2022 extensions disagree",
+                              "jsonParsed-only: %s. Raw-only: %s. Raw-only types are treated as not checked, not as clear."
+                              % (", ".join(only_parsed) or "(none)", ", ".join(only_raw) or "(none)")))
+        for e in raw_entries:
+            cname = _canon_ext_name(e["name"])
+            if cname in parsed_names:
+                continue
+            # A raw-only metadataPointer: try to read the authority from the TLV body.
+            if cname == "metadataPointer":
+                auth = _nonzero_pubkey(e.get("data") or b"")
+                meta = _nonzero_pubkey((e.get("data") or b"")[32:])
+                detail = {"authority": auth, "metadata_address": meta, "source": "raw TLV"}
+                if auth:
+                    flags.append(flag("METADATA_POINTER_AUTHORITY", "warn", "Metadata pointer authority is set",
+                                      "%s can change the Token-2022 metadata pointer (read from raw account data; "
+                                      "jsonParsed did not list this extension)." % auth))
+                    table.append(_assessment_row(e["name"], "flagged", detail, e.get("type_id")))
+                else:
+                    table.append(_assessment_row(e["name"], "not_flagged", detail, e.get("type_id")))
+                seen.add(cname)
+            elif cname in INTERPRETED_EXTENSIONS:
+                # Present in raw only; we cannot see jsonParsed state, so we do not guess "not flagged".
+                add_unassessed(e["name"], "raw TLV only", e.get("type_id"))
+                seen.add(cname)
+            else:
+                add_unassessed(e["name"], "raw TLV only", e.get("type_id"))
+                seen.add(cname)
+
     return table, flags
 
 
@@ -234,7 +430,7 @@ def check_metadata(rpc, mint, token2022_exts):
             return md, flags
     pda = metadata_pda(mint)
     md["pda"] = pda
-    res = rpc.call("getAccountInfo", [pda, {"encoding": "base64"}])
+    res = rpc.call("getAccountInfo", [pda, rpc_config("base64")])
     val = (res or {}).get("value")
     if not val:
         md["note"] = "No Metaplex metadata account at the derived address. The token may carry its name elsewhere."
@@ -294,7 +490,7 @@ def resolve_holders(rpc, mint_addr):
         return rows, True, None
     note = None
     try:
-        r1 = rpc.call("getMultipleAccounts", [[x["token_account"] for x in rows], {"encoding": "jsonParsed"}])
+        r1 = rpc.call("getMultipleAccounts", [[x["token_account"] for x in rows], rpc_config("jsonParsed")])
         owners = []
         for row, v in zip(rows, (r1 or {}).get("value") or []):
             try:
@@ -303,7 +499,7 @@ def resolve_holders(rpc, mint_addr):
                 row["owner"] = None
             owners.append(row["owner"])
         uniq = sorted({o for o in owners if o})
-        r2 = rpc.call("getMultipleAccounts", [uniq, {"encoding": "base64", "dataSlice": {"offset": 0, "length": 0}}])
+        r2 = rpc.call("getMultipleAccounts", [uniq, rpc_config("base64", dataSlice={"offset": 0, "length": 0})])
         by_owner = dict(zip(uniq, (r2 or {}).get("value") or []))
         for row in rows:
             if row["owner"]:
@@ -417,7 +613,7 @@ def check_lp(rpc, mint, lp_mint=None, raydium_pool=None):
                        "--lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only "
                        "on a bonding curve, there is no LP yet.")
     if raydium_pool:
-        res = rpc.call("getAccountInfo", [raydium_pool, {"encoding": "base64"}])
+        res = rpc.call("getAccountInfo", [raydium_pool, rpc_config("base64")])
         val = (res or {}).get("value")
         if not val:
             return unknown("The supplied pool account was not found on this RPC.")

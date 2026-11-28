@@ -80,7 +80,9 @@
       section("Token-2022 extensions");
       var x = el("table");
       r.token2022_extensions.forEach(function (e) {
-        kv(x, e.name, e.risky ? "flagged" : "present, not flagged");
+        var assess = e.assessment || (e.risky ? "flagged" : "not_flagged");
+        var label = assess === "flagged" ? "flagged" : (assess === "not_checked" ? "not checked" : "assessed, not flagged");
+        kv(x, e.name, label);
       });
       out.appendChild(x);
     }

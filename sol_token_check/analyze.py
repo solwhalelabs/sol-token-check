@@ -17,7 +17,8 @@ def check_token(rpc, mint, *, rpc_url=None, lp_mint=None, raydium_pool=None, max
 
     ext_table = None
     if m["program"] == "Token-2022":
-        ext_table, f = checks.token2022_checks(m["extensions"])
+        ext_table, f = checks.token2022_checks(m["extensions"], raw_entries=m.get("_raw_entries"),
+                                          raw_status=m.get("raw_status"), raw_note=m.get("raw_note"))
         flags += f
 
     def run(name, fn, *a, **kw):

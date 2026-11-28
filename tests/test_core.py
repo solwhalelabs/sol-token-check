@@ -43,6 +43,14 @@ class B58Tests(NoNetworkTestCase):
     def test_raydium_authority_is_off_curve(self):
         self.assertFalse(on_curve(b58decode("5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1")))
 
+    def test_on_curve_identity_requires_zero_sign_bit(self):
+        # The ed25519 identity is x=0, y=1. With sign bit 0 it is on-curve; with sign bit 1 it is not.
+        identity = (1).to_bytes(32, "little")
+        self.assertTrue(on_curve(identity))
+        bad = bytearray(identity)
+        bad[31] |= 0x80
+        self.assertFalse(on_curve(bytes(bad)))
+
 
 class MintTests(NoNetworkTestCase):
     def test_usdc_fixture(self):
@@ -86,12 +94,19 @@ class Token2022Tests(NoNetworkTestCase):
         rpc, meta = FixtureRpc.named("pyusd")
         m = checks.fetch_mint(rpc, meta["mint"])
         self.assertEqual(m["program"], "Token-2022")
-        table, flags = checks.token2022_checks(m["extensions"])
+        table, flags = checks.token2022_checks(m["extensions"], raw_entries=m.get("_raw_entries"),
+                                               raw_status=m.get("raw_status"), raw_note=m.get("raw_note"))
         ids = self.ids(flags)
         self.assertEqual(ids["PERMANENT_DELEGATE"]["severity"], "high")
         self.assertEqual(ids["MINT_CLOSE_AUTHORITY"]["severity"], "warn")
         # fee is 0 bps but has an authority -> warn, not high
         self.assertEqual(ids["T22_TRANSFER_FEE"]["severity"], "warn")
+        self.assertIn("METADATA_POINTER_AUTHORITY", ids)
+        self.assertIn("T22_UNASSESSED", ids)
+        self.assertTrue(any(e["assessment"] == "not_checked" for e in table))
+        self.assertFalse(any(e["assessment"] == "not_flagged" and e["name"] in
+                             ("confidentialTransferMint", "confidentialTransferFeeConfig", "metadataPointer")
+                             for e in table))
         self.assertEqual({e["name"] for e in table}, {e["extension"] for e in m["extensions"]})
 
     def test_each_risky_extension(self):
@@ -127,6 +142,7 @@ class Token2022Tests(NoNetworkTestCase):
         ]
         table, flags = checks.token2022_checks(exts)
         self.assertEqual(flags, [])
+        self.assertTrue(all(e["assessment"] == "not_flagged" for e in table))
         self.assertFalse(any(e["risky"] for e in table))
 
 

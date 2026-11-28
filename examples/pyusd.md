@@ -8,7 +8,7 @@ Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with s
 
 | Item | Result |
 |---|---|
-| Flags | 3 high, 4 warn, 3 info (counts are not a score) |
+| Flags | 3 high, 7 warn, 3 info (counts are not a score) |
 | Program | Token-2022 |
 | Supply / decimals | 738568181.056273 / 6 |
 | Mint authority | present (`DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX`) |
@@ -25,7 +25,10 @@ Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with s
 - **[HIGH] Permanent delegate is set** (`PERMANENT_DELEGATE`): 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can transfer or burn tokens from ANY holder's account without asking.
 - **[WARN] Mint close authority is set** (`MINT_CLOSE_AUTHORITY`): 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can close the mint account once its supply is 0, which removes the token's mint record from the chain.
 - **[WARN] Transfer fee extension present, fee is 0 now** (`T22_TRANSFER_FEE`): The fee is 0 bps today, but 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can change it. A new fee takes effect only from a later epoch, not immediately.
+- **[WARN] Token-2022 extension confidentialTransferMint was not assessed** (`T22_UNASSESSED`): The confidentialTransferMint extension is present (jsonParsed) but this tool does not interpret it, so it is not treated as clear. It may affect transfers, displayed amounts, or hidden balances.
+- **[WARN] Token-2022 extension confidentialTransferFeeConfig was not assessed** (`T22_UNASSESSED`): The confidentialTransferFeeConfig extension is present (jsonParsed) but this tool does not interpret it, so it is not treated as clear. It may affect transfers, displayed amounts, or hidden balances.
 - **[WARN] Transfer hook extension present, no program set now** (`T22_TRANSFER_HOOK`): No hook program is set, but 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can set one.
+- **[WARN] Metadata pointer authority is set** (`METADATA_POINTER_AUTHORITY`): 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can change the Token-2022 metadata pointer, which can retarget the account that holds the token's name, symbol and URI.
 - **[WARN] Embedded metadata can be changed** (`METADATA_MUTABLE`): 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk is the update authority of the Token-2022 embedded metadata and can change the name, symbol and URI.
 - **[info] Concentration could not be checked** (`CONCENTRATION_NOT_CHECKED`): this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 - **[info] LP burn: unknown** (`LP_UNKNOWN`): Not determined. A mint address alone does not say where its liquidity is. Pass --raydium-pool or --lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only on a bonding curve, there is no LP yet.
@@ -35,16 +38,16 @@ Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with s
 
 ### Token-2022 extensions
 
-| Extension | Flagged | Details |
+| Extension | Assessment | Details |
 |---|---|---|
 | mintCloseAuthority | yes | {'close_authority': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk'} |
 | permanentDelegate | yes | {'delegate': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk'} |
 | transferFeeConfig | yes | {'older_fee_bps': 0, 'newer_fee_bps': 0, 'config_authority': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk', 'withdraw_authority': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk', 'max_fee_newer': 0} |
-| confidentialTransferMint | no |  |
-| confidentialTransferFeeConfig | no |  |
+| confidentialTransferMint | not checked | {'reason': 'This tool does not interpret this extension; listed as not checked, not as clear.', 'source': 'jsonParsed'} |
+| confidentialTransferFeeConfig | not checked | {'reason': 'This tool does not interpret this extension; listed as not checked, not as clear.', 'source': 'jsonParsed'} |
 | transferHook | yes | {'authority': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk', 'program_id': None} |
-| metadataPointer | no |  |
-| tokenMetadata | no |  |
+| metadataPointer | yes | {'authority': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk', 'metadata_address': '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'} |
+| tokenMetadata | yes | {'update_authority': '2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk'} |
 
 ### Holder concentration
 

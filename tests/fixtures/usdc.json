@@ -1,6 +1,6 @@
 {
 "calls": {
-"getAccountInfo|[\"5x38Kp4hvdomTCnCrAny4UtMUt5rQBdB6px2K1Ui45Wq\",{\"encoding\":\"base64\"}]": {
+"getAccountInfo|[\"5x38Kp4hvdomTCnCrAny4UtMUt5rQBdB6px2K1Ui45Wq\",{\"commitment\":\"finalized\",\"encoding\":\"base64\"}]": {
 "result": {
 "context": {
 "apiVersion": "4.4.2",
@@ -19,7 +19,7 @@
 }
 }
 },
-"getAccountInfo|[\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",{\"encoding\":\"jsonParsed\"}]": {
+"getAccountInfo|[\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",{\"commitment\":\"finalized\",\"encoding\":\"jsonParsed\"}]": {
 "result": {
 "context": {
 "apiVersion": "4.4.2",

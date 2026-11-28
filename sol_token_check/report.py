@@ -63,9 +63,11 @@ def to_markdown(r):
     elif not ext:
         L.append("Token-2022 mint with no extensions.")
     else:
-        L += ["| Extension | Flagged | Details |", "|---|---|---|"]
+        L += ["| Extension | Assessment | Details |", "|---|---|---|"]
         for e in ext:
-            L.append("| %s | %s | %s |" % (e["name"], "yes" if e["risky"] else "no", _cell(e["details"]) if e["details"] else ""))
+            assess = e.get("assessment") or ("yes" if e.get("risky") else "no")
+            label = {"flagged": "yes", "not_flagged": "no", "not_checked": "not checked"}.get(assess, assess)
+            L.append("| %s | %s | %s |" % (e["name"], label, _cell(e["details"]) if e["details"] else ""))
     L += ["", "### Holder concentration", ""]
     if c.get("status") == "ok":
         L += ["| # | Owner | Kind | Share of supply |", "|---|---|---|---|"]
