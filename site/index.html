@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sol-token-check: saved report viewer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>sol-token-check <span class="tag">saved report viewer</span></h1>
+  <p class="banner" id="disclaimer"></p>
+  <p class="muted">This page only displays a JSON report that the command-line tool already saved. It makes no network requests and
+  has no wallet connection. It shows the saved sample below, or a report file you pick from your own disk (it is read in your browser and never uploaded).</p>
+  <label class="file">Open another report JSON: <input type="file" id="file" accept="application/json,.json"></label>
+  <p id="error" class="error" hidden></p>
+</header>
+<main id="out"></main>
+<footer>
+  <p class="muted">Generate a report: <code>python3 -m sol_token_check MINT --json &gt; report.json</code></p>
+</footer>
+<script src="sample-report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

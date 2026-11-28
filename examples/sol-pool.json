@@ -1,0 +1,112 @@
+{
+  "schema": "sol-token-check/1",
+  "tool": "sol-token-check",
+  "tool_version": "0.1.0",
+  "generated_at": "2026-11-28T12:58:39Z",
+  "rpc_host": "https://api.mainnet-beta.solana.com",
+  "mint": "So11111111111111111111111111111111111111112",
+  "disclaimer": "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+  "token": {
+    "program": "SPL Token",
+    "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "decimals": 9,
+    "supply_raw": "0",
+    "supply_ui": "0",
+    "is_initialized": true
+  },
+  "authorities": {
+    "mint_authority": null,
+    "mint_authority_status": "revoked",
+    "freeze_authority": null,
+    "freeze_authority_status": "revoked"
+  },
+  "token2022_extensions": null,
+  "metadata": {
+    "status": "found",
+    "pda": "6dM4TqWyWJsbx7obrdLcviBkTafD5E8av61zfU6jq57X",
+    "source": "Metaplex Token Metadata",
+    "update_authority": "AqH29mZfQFgRpfwaPoTMWSKJ5kqauoc1FwVBRksZyQrt",
+    "mint": "So11111111111111111111111111111111111111112",
+    "name": "Wrapped SOL",
+    "symbol": "SOL",
+    "uri": "",
+    "seller_fee_basis_points": 0,
+    "creators": null,
+    "primary_sale_happened": false,
+    "is_mutable": true
+  },
+  "concentration": {
+    "status": "skipped",
+    "supply_raw": "0",
+    "accounts_seen": 0,
+    "note": "Supply is 0, so there are no holders to measure."
+  },
+  "lp": {
+    "status": "unknown",
+    "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+    "lp_mint": "8HoQnePLqPj4M7PUDzfw8e3Ymdwgc7NLGnaTUapubyvu",
+    "pool_mints": {
+      "base_mint": "So11111111111111111111111111111111111111112",
+      "quote_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "lp_mint": "8HoQnePLqPj4M7PUDzfw8e3Ymdwgc7NLGnaTUapubyvu"
+    },
+    "lp_supply_raw": "60039813703542",
+    "lp_supply_ui": "60039.813703542",
+    "reason": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+  },
+  "age": {
+    "status": "capped",
+    "pages_fetched": 1,
+    "page_size": 1000,
+    "max_pages": 1,
+    "signatures_seen": 1000,
+    "oldest_signature": "2nTLbJ4GRJVtaWwCkUhet1471D6CaLn5Uw8nKVcsBkGFYjUZNjfjdJpghfuNG5JJ1SETL8CaTrX2uurZVACsCFmZ",
+    "oldest_block_time": "2026-11-28T12:58:45Z",
+    "age_seconds": -6,
+    "age_text": "0m",
+    "source": "mint address",
+    "capped": true,
+    "note": "Paging stopped after 1 pages (1000 signatures). Those signatures all fall within the last 0m, which only shows recent activity on a busy mint \u2014 not a useful age. The real age is unknown and is almost certainly much longer. Raise --max-pages to look further back, or treat age as not determined."
+  },
+  "flags": [
+    {
+      "id": "METADATA_MUTABLE",
+      "severity": "warn",
+      "title": "Metadata is mutable",
+      "explanation": "The update authority AqH29mZfQFgRpfwaPoTMWSKJ5kqauoc1FwVBRksZyQrt can change the token's name, symbol, image link and creators. Many legitimate projects leave this on.",
+      "checklist_item": 11
+    },
+    {
+      "id": "LP_UNKNOWN",
+      "severity": "info",
+      "title": "LP burn: unknown",
+      "explanation": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.",
+      "checklist_item": 5
+    },
+    {
+      "id": "AGE_CAPPED",
+      "severity": "info",
+      "title": "Age could not be determined (paging capped on a busy mint)",
+      "explanation": "The scan stopped after 1000 signatures, all from the last 0m. That window is recent activity, not the token's age."
+    }
+  ],
+  "flag_counts": {
+    "high": 0,
+    "warn": 1,
+    "info": 2
+  },
+  "not_checked": [
+    {
+      "check": "creator/dev wallet share",
+      "reason": "Not determinable from the mint alone."
+    },
+    {
+      "check": "honeypot / sell simulation",
+      "reason": "Needs trade history or a simulation; not done."
+    },
+    {
+      "check": "liquidity depth, socials, creator history, bundled launch",
+      "reason": "Not on-chain mint facts; not done."
+    }
+  ]
+}

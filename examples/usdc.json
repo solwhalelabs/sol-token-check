@@ -1,0 +1,127 @@
+{
+  "schema": "sol-token-check/1",
+  "tool": "sol-token-check",
+  "tool_version": "0.1.0",
+  "generated_at": "2026-11-28T12:58:20Z",
+  "rpc_host": "https://api.mainnet-beta.solana.com",
+  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "disclaimer": "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+  "token": {
+    "program": "SPL Token",
+    "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "decimals": 6,
+    "supply_raw": "8805238811258652",
+    "supply_ui": "8805238811.258652",
+    "is_initialized": true
+  },
+  "authorities": {
+    "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+    "mint_authority_status": "present",
+    "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+    "freeze_authority_status": "present"
+  },
+  "token2022_extensions": null,
+  "metadata": {
+    "status": "found",
+    "pda": "5x38Kp4hvdomTCnCrAny4UtMUt5rQBdB6px2K1Ui45Wq",
+    "source": "Metaplex Token Metadata",
+    "update_authority": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9",
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "name": "USD Coin",
+    "symbol": "USDC",
+    "uri": "",
+    "seller_fee_basis_points": 0,
+    "creators": null,
+    "primary_sale_happened": false,
+    "is_mutable": true
+  },
+  "concentration": {
+    "status": "error",
+    "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+  },
+  "lp": {
+    "status": "unknown",
+    "pool": null,
+    "lp_mint": null,
+    "reason": "Not determined. A mint address alone does not say where its liquidity is. Pass --raydium-pool or --lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only on a bonding curve, there is no LP yet."
+  },
+  "age": {
+    "status": "capped",
+    "pages_fetched": 2,
+    "page_size": 1000,
+    "max_pages": 2,
+    "signatures_seen": 2000,
+    "oldest_signature": "58wYXgVDJScp76cwMt8bVfNwY6eHm5bn3fwucn22sMCAVdWPBj9kj1bEpyhKpU4xAT9TcRQautsr1UjwN7WPrvQx",
+    "oldest_block_time": "2026-11-28T12:57:38Z",
+    "age_seconds": 42,
+    "age_text": "0m",
+    "source": "mint address",
+    "capped": true,
+    "note": "Paging stopped after 2 pages (2000 signatures). Those signatures all fall within the last 0m, which only shows recent activity on a busy mint \u2014 not a useful age. The real age is unknown and is almost certainly much longer. Raise --max-pages to look further back, or treat age as not determined."
+  },
+  "flags": [
+    {
+      "id": "MINT_AUTHORITY_LIVE",
+      "severity": "high",
+      "title": "Mint authority is present",
+      "explanation": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG can create new tokens at any time, which dilutes holders. Issuer-controlled tokens such as stablecoins do this on purpose, so read it as 'who controls it?', not as proof of a problem.",
+      "checklist_item": 1
+    },
+    {
+      "id": "FREEZE_AUTHORITY_LIVE",
+      "severity": "high",
+      "title": "Freeze authority is present",
+      "explanation": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar can freeze any holder's token account so it cannot transfer. Regulated issuers keep this on purpose; on other tokens it is a control risk.",
+      "checklist_item": 2
+    },
+    {
+      "id": "METADATA_MUTABLE",
+      "severity": "warn",
+      "title": "Metadata is mutable",
+      "explanation": "The update authority 2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9 can change the token's name, symbol, image link and creators. Many legitimate projects leave this on.",
+      "checklist_item": 11
+    },
+    {
+      "id": "CONCENTRATION_NOT_CHECKED",
+      "severity": "info",
+      "title": "Concentration could not be checked",
+      "explanation": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+    },
+    {
+      "id": "LP_UNKNOWN",
+      "severity": "info",
+      "title": "LP burn: unknown",
+      "explanation": "Not determined. A mint address alone does not say where its liquidity is. Pass --raydium-pool or --lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only on a bonding curve, there is no LP yet.",
+      "checklist_item": 5
+    },
+    {
+      "id": "AGE_CAPPED",
+      "severity": "info",
+      "title": "Age could not be determined (paging capped on a busy mint)",
+      "explanation": "The scan stopped after 2000 signatures, all from the last 0m. That window is recent activity, not the token's age."
+    }
+  ],
+  "flag_counts": {
+    "high": 2,
+    "warn": 1,
+    "info": 3
+  },
+  "not_checked": [
+    {
+      "check": "concentration",
+      "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+    },
+    {
+      "check": "creator/dev wallet share",
+      "reason": "Not determinable from the mint alone."
+    },
+    {
+      "check": "honeypot / sell simulation",
+      "reason": "Needs trade history or a simulation; not done."
+    },
+    {
+      "check": "liquidity depth, socials, creator history, bundled launch",
+      "reason": "Not on-chain mint facts; not done."
+    }
+  ]
+}

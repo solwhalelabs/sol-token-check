@@ -1,0 +1,204 @@
+{
+  "schema": "sol-token-check/1",
+  "tool": "sol-token-check",
+  "tool_version": "0.1.0",
+  "generated_at": "2026-11-28T12:58:34Z",
+  "rpc_host": "https://api.mainnet-beta.solana.com",
+  "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+  "disclaimer": "Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+  "token": {
+    "program": "Token-2022",
+    "program_id": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "decimals": 6,
+    "supply_raw": "738568181056273",
+    "supply_ui": "738568181.056273",
+    "is_initialized": true
+  },
+  "authorities": {
+    "mint_authority": "DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX",
+    "mint_authority_status": "present",
+    "freeze_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+    "freeze_authority_status": "present"
+  },
+  "token2022_extensions": [
+    {
+      "name": "mintCloseAuthority",
+      "risky": true,
+      "details": {
+        "close_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk"
+      }
+    },
+    {
+      "name": "permanentDelegate",
+      "risky": true,
+      "details": {
+        "delegate": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk"
+      }
+    },
+    {
+      "name": "transferFeeConfig",
+      "risky": true,
+      "details": {
+        "older_fee_bps": 0,
+        "newer_fee_bps": 0,
+        "config_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+        "withdraw_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+        "max_fee_newer": 0
+      }
+    },
+    {
+      "name": "confidentialTransferMint",
+      "risky": false,
+      "details": null
+    },
+    {
+      "name": "confidentialTransferFeeConfig",
+      "risky": false,
+      "details": null
+    },
+    {
+      "name": "transferHook",
+      "risky": true,
+      "details": {
+        "authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+        "program_id": null
+      }
+    },
+    {
+      "name": "metadataPointer",
+      "risky": false,
+      "details": null
+    },
+    {
+      "name": "tokenMetadata",
+      "risky": false,
+      "details": null
+    }
+  ],
+  "metadata": {
+    "status": "embedded",
+    "pda": null,
+    "source": "token-2022 tokenMetadata extension",
+    "name": "PayPal USD",
+    "symbol": "PYUSD",
+    "uri": "https://token-metadata.paxos.com/pyusd_metadata/prod/solana/pyusd_metadata.json",
+    "update_authority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+    "is_mutable": true
+  },
+  "concentration": {
+    "status": "error",
+    "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+  },
+  "lp": {
+    "status": "unknown",
+    "pool": null,
+    "lp_mint": null,
+    "reason": "Not determined. A mint address alone does not say where its liquidity is. Pass --raydium-pool or --lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only on a bonding curve, there is no LP yet."
+  },
+  "age": {
+    "status": "capped",
+    "pages_fetched": 1,
+    "page_size": 1000,
+    "max_pages": 1,
+    "signatures_seen": 1000,
+    "oldest_signature": "AouNAzX5kjvkgjVLnGazFQkSmjEeLffFnF63zLBWskHLLtXH6utrK6eLrZd545y26iMcLPk9ovJiApqHoGHtL3F",
+    "oldest_block_time": "2026-11-28T11:25:55Z",
+    "age_seconds": 5559,
+    "age_text": "1h 32m",
+    "source": "mint address",
+    "capped": true,
+    "note": "Paging stopped after 1 pages (1000 signatures) to keep the check cheap. The token is AT LEAST 1h 32m old; its real age is not known. Raise --max-pages to look further back."
+  },
+  "flags": [
+    {
+      "id": "MINT_AUTHORITY_LIVE",
+      "severity": "high",
+      "title": "Mint authority is present",
+      "explanation": "DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX can create new tokens at any time, which dilutes holders. Issuer-controlled tokens such as stablecoins do this on purpose, so read it as 'who controls it?', not as proof of a problem.",
+      "checklist_item": 1
+    },
+    {
+      "id": "FREEZE_AUTHORITY_LIVE",
+      "severity": "high",
+      "title": "Freeze authority is present",
+      "explanation": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can freeze any holder's token account so it cannot transfer. Regulated issuers keep this on purpose; on other tokens it is a control risk.",
+      "checklist_item": 2
+    },
+    {
+      "id": "PERMANENT_DELEGATE",
+      "severity": "high",
+      "title": "Permanent delegate is set",
+      "explanation": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can transfer or burn tokens from ANY holder's account without asking.",
+      "checklist_item": 3
+    },
+    {
+      "id": "MINT_CLOSE_AUTHORITY",
+      "severity": "warn",
+      "title": "Mint close authority is set",
+      "explanation": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can close the mint account once its supply is 0, which removes the token's mint record from the chain."
+    },
+    {
+      "id": "T22_TRANSFER_FEE",
+      "severity": "warn",
+      "title": "Transfer fee extension present, fee is 0 now",
+      "explanation": "The fee is 0 bps today, but 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can change it. A new fee takes effect only from a later epoch, not immediately.",
+      "checklist_item": 3
+    },
+    {
+      "id": "T22_TRANSFER_HOOK",
+      "severity": "warn",
+      "title": "Transfer hook extension present, no program set now",
+      "explanation": "No hook program is set, but 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can set one.",
+      "checklist_item": 3
+    },
+    {
+      "id": "METADATA_MUTABLE",
+      "severity": "warn",
+      "title": "Embedded metadata can be changed",
+      "explanation": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk is the update authority of the Token-2022 embedded metadata and can change the name, symbol and URI.",
+      "checklist_item": 11
+    },
+    {
+      "id": "CONCENTRATION_NOT_CHECKED",
+      "severity": "info",
+      "title": "Concentration could not be checked",
+      "explanation": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+    },
+    {
+      "id": "LP_UNKNOWN",
+      "severity": "info",
+      "title": "LP burn: unknown",
+      "explanation": "Not determined. A mint address alone does not say where its liquidity is. Pass --raydium-pool or --lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only on a bonding curve, there is no LP yet.",
+      "checklist_item": 5
+    },
+    {
+      "id": "AGE_CAPPED",
+      "severity": "info",
+      "title": "Age is a lower bound: at least 1h 32m",
+      "explanation": "Paging was capped at 1000 signatures, so only the newest activity was seen."
+    }
+  ],
+  "flag_counts": {
+    "high": 3,
+    "warn": 4,
+    "info": 3
+  },
+  "not_checked": [
+    {
+      "check": "concentration",
+      "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free public RPCs often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+    },
+    {
+      "check": "creator/dev wallet share",
+      "reason": "Not determinable from the mint alone."
+    },
+    {
+      "check": "honeypot / sell simulation",
+      "reason": "Needs trade history or a simulation; not done."
+    },
+    {
+      "check": "liquidity depth, socials, creator history, bundled launch",
+      "reason": "Not on-chain mint facts; not done."
+    }
+  ]
+}
