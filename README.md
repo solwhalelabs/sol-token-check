@@ -177,6 +177,18 @@ python3 -m unittest discover -s tests
 
 Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
 
+## Support / Tip jar
+
+Tips are voluntary and support open-source tools; no perks or returns.
+
+SOL (Solana): `AqonEmRNsrRY3tSimigHpj2zYRgAZEJy9H6HtvQxNEg6`
+
+<img src="assets/tip-sol-qr.png" alt="QR code for the SOL tip address" width="160">
+
+Optional EVM: `0x8e0cdEf77A8e9514ae9408e524ed397F5Ea764ae`
+
+Tip page: https://solwhalelabs.github.io/solwhale-watch/tip/
+
 ## Licence
 
 [MIT](LICENSE) © 2026 SolWhale Labs
