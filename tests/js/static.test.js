@@ -1,0 +1,81 @@
+"use strict";
+// Static guarantees about the served page (docs/): read-only, no secrets, no third parties, no tip jar.
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+
+const DOCS = path.join(__dirname, "..", "..", "docs");
+const read = (f) => fs.readFileSync(path.join(DOCS, f), "utf8");
+const SERVED = ["index.html", "app.js", "present.js", "stc.js", "stc-util.js", "style.css"];
+const all = SERVED.map((f) => [f, read(f)]);
+
+test("page has a strict CSP: own scripts/styles only, no forms, no frames, no objects", () => {
+  const html = read("index.html");
+  const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /script-src 'self'/);
+  assert.match(csp, /style-src 'self'/);
+  assert.match(csp, /form-action 'none'/);
+  assert.match(csp, /base-uri 'none'/);
+  assert.ok(!/unsafe-inline|unsafe-eval/.test(csp));
+  assert.ok(!/\*/.test(csp.replace(/localhost:\*|127\.0\.0\.1:\*/g, "")), "no wildcard sources");
+  assert.ok(!/<form|<iframe|<object|<embed|<script src="http|<link[^>]+href="http|<img/i.test(html));
+  assert.ok(!/\son[a-z]+="/i.test(html), "no inline event handlers");
+  assert.ok(!/<script>/i.test(html), "no inline scripts");
+});
+
+test("only own scripts are loaded", () => {
+  const html = read("index.html");
+  const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(srcs, ["stc-util.js", "stc.js", "present.js", "app.js"]);
+});
+
+test("no wallet, signing or transaction code and no storage or tracking APIs", () => {
+  for (const [f, txt] of all) {
+    assert.ok(!/sendTransaction|signTransaction|signAllTransactions|signMessage|simulateTransaction|requestAirdrop|window\.solana|window\.phantom|wallet-adapter|@solana\/web3|Keypair\.|new Keypair|secretKey|\.connect\(\)/.test(txt), f + " has wallet/signing code");
+    assert.ok(!/localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.sendBeacon|XMLHttpRequest|WebSocket|eval\(|new Function|innerHTML|document\.write/.test(txt), f + " uses a forbidden API");
+    assert.ok(!/google-analytics|gtag|googletagmanager|\\bplausible|mixpanel|segment\.|hotjar|sentry|cdn\.|unpkg|jsdelivr|cdnjs|fonts\.googleapis/i.test(txt), f + " references a tracker or CDN");
+  }
+});
+
+test("fetch is used in exactly one place (the RPC client)", () => {
+  const n = all.reduce((a, [f, t]) => a + (t.match(/this\._fetch\(|[^._a-zA-Z]fetch\(/g) || []).length, 0);
+  assert.strictEqual(n, 1);
+});
+
+test("no API keys, secrets or private terms in the served files", () => {
+  for (const [f, txt] of all) {
+    assert.ok(!/api[-_ ]?key|apikey|secret|helius|bearer|authorization|x-token|private key|seed phrase|mnemonic/i.test(txt), f + " mentions a key/secret term");
+  }
+});
+
+test("no tip jar, and no wallet address on the web page other than public program / example addresses", () => {
+  const ALLOWED = new Set([
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s", "11111111111111111111111111111111",
+    "1nc1nerator11111111111111111111111111111111", "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+    "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"
+  ]);
+  for (const [f, txt] of all) {
+    assert.ok(!/tip jar|tip page|donat/i.test(txt), f + " mentions tips");
+    assert.ok(!/0x[0-9a-fA-F]{40}/.test(txt), f + " contains an EVM address");
+    for (const m of txt.matchAll(/[1-9A-HJ-NP-Za-km-z]{32,44}/g)) assert.ok(ALLOWED.has(m[0]) || "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".includes(m[0]), f + " contains an unexpected address-like string: " + m[0]);
+  }
+});
+
+test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, honest limits", () => {
+  const html = read("index.html");
+  assert.match(html, /Not financial advice\.<\/strong> This tool reports facts read from public on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
+  assert.match(html, /Made by <a href="https:\/\/github\.com\/solwhalelabs"[^>]*>SolWhale Labs<\/a>/);
+  assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.github\.io\/solwhale-watch-pay\/"[^>]*>SolWhale Watch \/ Pro<\/a>/);
+  assert.match(html, /finalized/);
+  assert.match(html, /never shown as &ldquo;no flag&rdquo;/);
+  assert.ok(!/guarantee|risk[- ]free|get rich|profit|moon|100x|hurry|limited time|act now|don't miss/i.test(html));
+});
+
+test("every external link opens safely", () => {
+  const html = read("index.html");
+  for (const m of html.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/, m[1]);
+});

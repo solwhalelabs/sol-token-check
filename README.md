@@ -135,9 +135,21 @@ Saved sample reports (generated from the default public RPC, which refused holde
 - [`examples/pyusd.md`](examples/pyusd.md) / [`examples/pyusd.json`](examples/pyusd.json) — PayPal USD (`2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo`), Token-2022 with several extensions.
 - [`examples/sol-pool.md`](examples/sol-pool.md) / [`examples/sol-pool.json`](examples/sol-pool.json) — Wrapped SOL (`So11111111111111111111111111111111111111112`) with Raydium AMM v4 pool `58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`, used to record a real pool layout. Holder listing was still refused, so LP burn is `unknown`.
 
-`site/index.html` is a static page that renders a saved JSON report. It makes **no network requests** (a `Content-Security-Policy` of `connect-src 'none'` enforces that) and has no wallet connection. Open it in a browser; use the file picker to view a report you saved with `--json`. Screenshot of the bundled USDC sample:
+The older `site/index.html` is a static page that renders a saved JSON report. It makes **no network requests** (a `Content-Security-Policy` of `connect-src 'none'` enforces that) and has no wallet connection. Open it in a browser; use the file picker to view a report you saved with `--json`. Screenshot of the bundled USDC sample:
 
 ![The static demo page showing the saved USDC report, with mint and freeze authority flags, mutable metadata, and concentration not checked because the public RPC refused getTokenLargestAccounts.](docs/demo-screenshot.png)
+
+## Web version (free, in your browser)
+
+**https://solwhalelabs.github.io/sol-token-check/** runs the same checks in a browser tab. Paste a mint address and it calls a public Solana RPC node directly from your browser, then lists the same facts and flags with the same ids, severities and wording. It is read-only: no wallet connection, no signing, no transactions, no API key, no account, no analytics and no third-party scripts. The page is plain HTML, CSS and JavaScript in [`docs/`](docs/) with no build step.
+
+- **Default RPC:** `https://solana-rpc.publicnode.com`, a free public node that allows browser requests. The official `api.mainnet-beta.solana.com` refuses requests that come from web pages (HTTP 403), so it cannot be the default. You can type another RPC URL under Options; it is not stored, and only its host name is shown in results.
+- **Holder concentration and LP burn usually show as "not checked".** Free public nodes refuse `getTokenLargestAccounts` (the default node answers HTTP 403 "Request blocked"). The page then says "not checked" with the reason; it never shows a refused check as "no flag". Enter an RPC URL that allows that method to get those two checks.
+- **Privacy:** whoever runs the RPC node sees the address you look up and your IP address. Nothing is sent to SolWhale Labs.
+- Only `getAccountInfo`, `getMultipleAccounts`, `getTokenLargestAccounts` and `getSignaturesForAddress` are used, at `finalized` commitment. The page has a Content-Security-Policy that allows scripts and styles from its own files only.
+- The browser code is a port of the Python checks. `tests/js/` replays the recorded fixtures and 50 recorded Python scenarios through it and requires identical reports (see Testing).
+
+GitHub Pages setting: **Settings > Pages > Build and deployment > Source: Deploy from a branch > Branch `main`, folder `/docs`.** No workflow is needed; `docs/.nojekyll` turns off Jekyll.
 
 ## RPC requirements and limits
 
@@ -184,6 +196,16 @@ python3 -m unittest discover -s tests -t .
 # from the repository root, this is equivalent:
 python3 -m unittest discover -s tests
 ```
+
+The browser code has its own tests, which need only `node` 20 or newer (no npm packages) and do not use the network either:
+
+```bash
+node --test tests/js/*.test.js
+```
+
+They replay the recorded fixtures and `tests/js/golden/scenarios.json` (50 scenarios recorded from the Python tool by `scripts/make_js_golden.py`) through `docs/stc.js` and require reports identical to Python's. Other tests cover the RPC client (read-only methods only, https only, honest errors) and static rules for the served page (strict CSP, no wallet or signing code, no storage, no third parties).
+
+`scripts/compare_live.py MINT` is the other script that talks to an RPC: it runs the Python CLI and the page's logic in node on the same mint and compares the flags.
 
 `scripts/record_example.py` is the only script that talks to an RPC. It writes a replayable fixture under `tests/fixtures/` and the matching report under `examples/`.
 
