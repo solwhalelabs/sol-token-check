@@ -7,7 +7,7 @@ A read-only command-line tool that reads a Solana token's public on-chain data a
 - Python 3.9+, [standard library](https://docs.python.org/3/library/) only. No third-party package dependencies, and no API key is required.
 - Read-only: it only calls read RPC methods, never holds a key, never signs, and never sends a transaction.
 - Markdown output by default; JSON with `--json`.
-- MIT licensed. Author: [sks1578](https://github.com/sks1578).
+- MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
 ## What it checks
 
@@ -78,7 +78,7 @@ Requires Python 3.9+.
 From a clone of this repository you can run the module with no install:
 
 ```bash
-git clone https://github.com/sks1578/sol-token-check.git
+git clone https://github.com/solwhalelabs/sol-token-check.git
 cd sol-token-check
 python3 -m sol_token_check --version
 ```
@@ -179,4 +179,4 @@ Not financial advice. This tool reports facts read from public on-chain data at 
 
 ## Licence
 
-[MIT](LICENSE) © 2026 sks1578
+[MIT](LICENSE) © 2026 SolWhale Labs
