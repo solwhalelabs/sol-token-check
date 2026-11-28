@@ -125,7 +125,7 @@
     var mint = $("mint").value.trim();
     var pool = $("pool").value.trim() || null, lp = $("lpmint").value.trim() || null;
     var rpcUrl = $("rpc").value.trim() || STC.DEFAULT_RPC_URL;
-    if (!mint) { fail("Paste a token mint address first."); return; }
+    if (!mint) { fail("Paste a token address first."); return; }
     if (!U.isPubkey(mint)) { fail("That does not look like a Solana address (base58, 32 to 44 characters)."); return; }
     if (pool && !U.isPubkey(pool)) { fail("The pool address is not a valid Solana address."); return; }
     if (lp && !U.isPubkey(lp)) { fail("The LP token mint is not a valid Solana address."); return; }
