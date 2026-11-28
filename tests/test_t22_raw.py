@@ -131,3 +131,15 @@ class Token2022PolicyTests(NoNetworkTestCase):
         largest = [p for m, p in r.param_log if m == "getTokenLargestAccounts"]
         for params in largest:
             self.assertEqual(params[1].get("commitment"), "finalized")
+
+    def test_raw_unavailable_is_warn(self):
+        table, flags = checks.token2022_checks(
+            [self.ext("permanentDelegate", delegate=wallet(1))],
+            raw_status="unavailable",
+            raw_note="Raw mint account was empty; extensions are taken from jsonParsed only.",
+        )
+        f = self.ids(flags)["T22_RAW_NOT_CHECKED"]
+        self.assertEqual(f["severity"], "warn")
+        self.assertIn("incomplete", f["explanation"])
+        self.assertIn("PERMANENT_DELEGATE", self.ids(flags))
+        self.assertNotEqual(f["severity"], "info")

@@ -26,7 +26,7 @@ These thresholds and flag names are documented here so reports stay consistent. 
 | `T22_PAUSABLE` | warn | pausable extension |
 | `T22_UNASSESSED` | warn | a Token-2022 extension is present that this tool does not interpret; listed as not checked, never as clear |
 | `T22_EXTENSION_MISMATCH` | warn | jsonParsed and raw TLV extension lists disagree, or raw TLV could not be fully parsed |
-| `T22_RAW_NOT_CHECKED` | info | the raw mint account could not be read |
+| `T22_RAW_NOT_CHECKED` | warn | the raw mint account could not be read; the report is incomplete |
 | `TOP10_CONCENTRATION` | high above 30% (warn if owners could not be resolved) | top-10 holders excluding program-controlled and burn addresses |
 | `TOP1_HOLDER` | high above 10% | largest single non-program holder |
 | `TOP_HOLDER_IS_PROGRAM` | info | largest holder is a program-controlled address |

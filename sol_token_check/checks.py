@@ -311,8 +311,9 @@ def token2022_checks(exts, raw_entries=None, raw_status=None, raw_note=None):
 
     # Raw TLV cross-check
     if raw_status == "unavailable":
-        flags.append(flag("T22_RAW_NOT_CHECKED", "info", "Raw Token-2022 extensions could not be read",
-                          raw_note or "The raw mint account was not available, so extensions come from jsonParsed only."))
+        flags.append(flag("T22_RAW_NOT_CHECKED", "warn", "Raw Token-2022 extensions could not be read",
+                          (raw_note or "The raw mint account was not available, so extensions come from jsonParsed only.")
+                          + " The report is incomplete: a raw-only extension would not have been seen."))
     elif raw_status == "error":
         flags.append(flag("T22_EXTENSION_MISMATCH", "warn", "Raw Token-2022 TLV could not be fully parsed",
                           raw_note or "The raw extension list may be incomplete."))
