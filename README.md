@@ -1,8 +1,8 @@
 # sol-token-check
 
-A read-only command-line tool that reads a Solana token's public on-chain data and lists **facts and flags**. Each flag has a severity (`high`, `warn`, or `info`). The tool does not compute a score, a rating, or a verdict.
+A read-only command-line tool that reads a Solana token's on-chain data and lists **facts and flags**. Each flag has a severity (`high`, `warn`, or `info`). The tool does not compute a score, a rating, or a verdict.
 
-> **Not financial advice.** This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+> **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
 
 - Python 3.9+, [standard library](https://docs.python.org/3/library/) only. No third-party package dependencies, and no API key is required.
 - Read-only: it only calls read RPC methods, never holds a key, never signs, and never sends a transaction.
@@ -31,7 +31,7 @@ Severities are attention levels, not verdicts. A regulated stablecoin, for examp
 | `TOP1_HOLDER` | The largest single *wallet* holder (excluding program-controlled and burn addresses) is above 10% of total supply. Not raised when owners are unresolved. | high | Same holder listing |
 | `TOP_HOLDER_IS_PROGRAM` | The single largest holder is a program-controlled address (a PDA, or an account owned by a program). That may be a pool or bonding curve, or a multisig or vesting vault; the tool cannot tell which. | info | Same holder listing |
 | `HOLDERS_PARTIAL_VIEW` | A reminder that only the 20 largest token accounts are visible, so reported shares are lower bounds. Raised whenever concentration is measured (supply is not 0). | info | Limit of `getTokenLargestAccounts` |
-| `CONCENTRATION_NOT_CHECKED` | The concentration check failed. The usual cause on the default public RPC is that `getTokenLargestAccounts` was refused (see [RPC requirements](#rpc-requirements-and-limits)). | info | Check wrapper |
+| `CONCENTRATION_NOT_CHECKED` | The concentration check failed. The usual cause on the default free RPC node is that `getTokenLargestAccounts` was refused (see [RPC requirements](#rpc-requirements-and-limits)). | info | Check wrapper |
 | `METADATA_MUTABLE` | Metaplex metadata is mutable, or Token-2022 embedded metadata has an update authority. | warn | Derived Metaplex metadata account (hand-parsed) or the Token-2022 `tokenMetadata` extension |
 | `METADATA_POINTER_AUTHORITY` | A Token-2022 `metadataPointer` authority is set and can retarget the account that holds the name, symbol and URI. | warn | `metadataPointer` on the mint (jsonParsed or raw TLV) |
 | `METADATA_IMMUTABLE` | Metaplex metadata can no longer be changed. | info | Metaplex metadata account |
@@ -112,7 +112,7 @@ python3 -m sol_token_check MINT --lp-mint LP_MINT_ADDRESS
 python3 -m sol_token_check MINT --json --out report.json --fail-on high
 ```
 
-Sample Markdown and JSON from the default public RPC (holder listing was refused that day) are in [`examples/`](examples/) and are walked through in [`docs/USAGE.md`](docs/USAGE.md).
+Sample Markdown and JSON from the default free RPC node (holder listing was refused that day) are in [`examples/`](examples/) and are walked through in [`docs/USAGE.md`](docs/USAGE.md).
 
 | Option | Meaning |
 |---|---|
@@ -129,7 +129,7 @@ Sample Markdown and JSON from the default public RPC (holder listing was refused
 
 Exit codes: `0` ok, `1` `--fail-on` matched, `2` error (invalid address, bad `--rpc-url`, `--max-pages` out of range, mint not found, or an RPC failure while reading the mint itself). Failures of later checks are listed in the report under `not_checked` and do not fail the process unless `--fail-on` applies to the resulting flags.
 
-Saved sample reports (generated from the default public RPC, which refused holder data that day):
+Saved sample reports (generated from the default free RPC node, which refused holder data that day):
 
 - [`examples/usdc.md`](examples/usdc.md) / [`examples/usdc.json`](examples/usdc.json) — USD Coin (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`), original SPL Token program.
 - [`examples/pyusd.md`](examples/pyusd.md) / [`examples/pyusd.json`](examples/pyusd.json) — PayPal USD (`2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo`), Token-2022 with several extensions.
@@ -137,14 +137,14 @@ Saved sample reports (generated from the default public RPC, which refused holde
 
 The older `site/index.html` is a static page that renders a saved JSON report. It makes **no network requests** (a `Content-Security-Policy` of `connect-src 'none'` enforces that) and has no wallet connection. Open it in a browser; use the file picker to view a report you saved with `--json`. Screenshot of the bundled USDC sample:
 
-![The static demo page showing the saved USDC report, with mint and freeze authority flags, mutable metadata, and concentration not checked because the public RPC refused getTokenLargestAccounts.](docs/demo-screenshot.png)
+![The static demo page showing the saved USDC report, with mint and freeze authority flags, mutable metadata, and concentration not checked because the free RPC node refused getTokenLargestAccounts.](docs/demo-screenshot.png)
 
 ## Web version (free, in your browser)
 
-**https://solwhalelabs.github.io/sol-token-check/** runs the same checks in a browser tab. Paste a mint address and it calls a public Solana RPC node directly from your browser, then lists the same facts and flags with the same ids, severities and wording. It is read-only: no wallet connection, no signing, no transactions, no API key, no account, no analytics and no third-party scripts. The page is plain HTML, CSS and JavaScript in [`docs/`](docs/) with no build step.
+**https://solwhalelabs.github.io/sol-token-check/** runs the same checks in a browser tab. Paste a mint address and it calls a free RPC node directly from your browser, then lists the same facts and flags with the same ids, severities and wording. It is read-only: no wallet connection, no signing, no transactions, no API key, no account, no analytics and no third-party scripts. The page is plain HTML, CSS and JavaScript in [`docs/`](docs/) with no build step.
 
-- **Default RPC:** `https://solana-rpc.publicnode.com`, a free public node that allows browser requests. The official `api.mainnet-beta.solana.com` refuses requests that come from web pages (HTTP 403), so it cannot be the default. You can type another RPC URL under Options; it is not stored, and only its host name is shown in results.
-- **Holder concentration and LP burn usually show as "not checked".** Free public nodes refuse `getTokenLargestAccounts` (the default node answers HTTP 403 "Request blocked"). The page then says "not checked" with the reason; it never shows a refused check as "no flag". Enter an RPC URL that allows that method to get those two checks.
+- **Default RPC:** `https://solana-rpc.publicnode.com`, a free RPC node that allows browser requests. The official `api.mainnet-beta.solana.com` refuses requests that come from web pages (HTTP 403), so it cannot be the default. You can type another RPC URL under Options; it is not stored, and only its host name is shown in results.
+- **Holder concentration and LP burn usually show as "not checked".** Free RPC nodes refuse `getTokenLargestAccounts` (the default node answers HTTP 403 "Request blocked"). The page then says "not checked" with the reason; it never shows a refused check as "no flag". Enter an RPC URL that allows that method to get those two checks.
 - **Privacy:** whoever runs the RPC node sees the address you look up and your IP address. GitHub Pages, which hosts the page, also sees your IP address when it loads. Nothing is sent to SolWhale Labs.
 - Only `getAccountInfo`, `getMultipleAccounts`, `getTokenLargestAccounts` and `getSignaturesForAddress` are used, at `finalized` commitment. The page has a Content-Security-Policy that allows scripts and styles from its own files only.
 - The browser code is a port of the Python checks. `tests/js/` replays the recorded fixtures and 50 recorded Python scenarios through it and requires identical reports (see Testing).
@@ -155,16 +155,16 @@ GitHub Pages setting: **Settings > Pages > Build and deployment > Source: Deploy
 
 The methods this tool actually calls are `getAccountInfo`, `getMultipleAccounts`, `getTokenLargestAccounts`, and `getSignaturesForAddress`. All are read-only, and every call requests `commitment: finalized`. Writes, signing, and `sendTransaction` are not used. For a Token-2022 mint, `getAccountInfo` is also called with `encoding: base64` so extensions can be read from raw TLV as well as jsonParsed.
 
-**The default public RPC may refuse holder data.** When this package's sample fixtures were recorded, `https://api.mainnet-beta.solana.com` answered every `getTokenLargestAccounts` call with HTTP 429 and `x-ratelimit-method-limit: 0` ("method limit 0"). That call is what feeds **holder concentration** and **LP burn**. When it is refused, the tool fails that call immediately (it does not retry a method the endpoint does not allow), marks those checks "not checked" or "unknown", explains the 429, and carries on. Authorities, Token-2022 extensions, supply, metadata and age still run on the public endpoint.
+**The default free RPC node may refuse holder data.** When this package's sample fixtures were recorded, `https://api.mainnet-beta.solana.com` answered every `getTokenLargestAccounts` call with HTTP 429 and `x-ratelimit-method-limit: 0` ("method limit 0"). That call is what feeds **holder concentration** and **LP burn**. When it is refused, the tool fails that call immediately (it does not retry a method the endpoint does not allow), marks those checks "not checked" or "unknown", explains the 429, and carries on. Authorities, Token-2022 extensions, supply, metadata and age still run on that free RPC node.
 
 To get holder and LP data, pass `--rpc-url` (or set `SOL_RPC_URL`) to an endpoint that allows `getTokenLargestAccounts`. Many RPC providers offer a free tier that does. If the URL contains an API key, only the host appears in the report.
 
-**Status of the holder and LP checks:** they are tested against hand-built responses whose shape follows the Solana JSON-RPC documentation (`tests/synth.py`), not against a recorded live `getTokenLargestAccounts` response, because none could be recorded from the public endpoint. See [`tests/fixtures/README.md`](tests/fixtures/README.md). Treat those two checks as unverified against a live endpoint until you have run them on one that allows the method.
+**Status of the holder and LP checks:** they are tested against hand-built responses whose shape follows the Solana JSON-RPC documentation (`tests/synth.py`), not against a recorded live `getTokenLargestAccounts` response, because none could be recorded from the default free RPC node. See [`tests/fixtures/README.md`](tests/fixtures/README.md). Treat those two checks as unverified against a live endpoint until you have run them on one that allows the method.
 
 Other limits:
 
 - Facts at one moment, from one RPC. Different RPCs can disagree.
-- Public RPC nodes can prune signature history, which can overstate how new a token is.
+- Free RPC nodes can prune signature history, which can overstate how new a token is.
 - A clean report is only the absence of the flags above, at that moment.
 
 ## Output format
@@ -181,7 +181,7 @@ Each flag has `id`, `severity`, `title` and `explanation`. Some flags also inclu
 
 The common cases:
 
-- **Holder and LP data missing** (`CONCENTRATION_NOT_CHECKED` and/or `LP_UNKNOWN`), with HTTP 429 and "method limit 0": the default public RPC often refuses `getTokenLargestAccounts`. Pass `--rpc-url` (or set `SOL_RPC_URL`) to an endpoint that allows that method. Authorities, extensions, supply, metadata and age still run.
+- **Holder and LP data missing** (`CONCENTRATION_NOT_CHECKED` and/or `LP_UNKNOWN`), with HTTP 429 and "method limit 0": the default free RPC node often refuses `getTokenLargestAccounts`. Pass `--rpc-url` (or set `SOL_RPC_URL`) to an endpoint that allows that method. Authorities, extensions, supply, metadata and age still run.
 - **`error: mint is not a valid Solana address` (exit 2):** the mint argument is not a valid pubkey. The tool rejects it before talking to an RPC.
 - **Exit code 1 with a report still written:** `--fail-on` matched. The report is written first; 1 means a flag of that severity or worse was raised, not that the run crashed.
 
@@ -189,7 +189,7 @@ The full list of error strings, exit codes, and Token-2022 / age / LP cases is i
 
 ## Testing
 
-The unit tests do not use the network. They replay recorded public-RPC fixtures and the hand-built holder/LP responses described above:
+The unit tests do not use the network. They replay recorded free RPC node fixtures and the hand-built holder/LP responses described above:
 
 ```bash
 python3 -m unittest discover -s tests -t .
@@ -211,7 +211,7 @@ They replay the recorded fixtures and `tests/js/golden/scenarios.json` (50 scena
 
 ## Disclaimer
 
-Not financial advice. This tool reports facts read from public on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
 
 ## Support / Tip jar
 
