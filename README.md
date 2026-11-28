@@ -145,7 +145,7 @@ The older `site/index.html` is a static page that renders a saved JSON report. I
 
 - **Default RPC:** `https://solana-rpc.publicnode.com`, a free public node that allows browser requests. The official `api.mainnet-beta.solana.com` refuses requests that come from web pages (HTTP 403), so it cannot be the default. You can type another RPC URL under Options; it is not stored, and only its host name is shown in results.
 - **Holder concentration and LP burn usually show as "not checked".** Free public nodes refuse `getTokenLargestAccounts` (the default node answers HTTP 403 "Request blocked"). The page then says "not checked" with the reason; it never shows a refused check as "no flag". Enter an RPC URL that allows that method to get those two checks.
-- **Privacy:** whoever runs the RPC node sees the address you look up and your IP address. Nothing is sent to SolWhale Labs.
+- **Privacy:** whoever runs the RPC node sees the address you look up and your IP address. GitHub Pages, which hosts the page, also sees your IP address when it loads. Nothing is sent to SolWhale Labs.
 - Only `getAccountInfo`, `getMultipleAccounts`, `getTokenLargestAccounts` and `getSignaturesForAddress` are used, at `finalized` commitment. The page has a Content-Security-Policy that allows scripts and styles from its own files only.
 - The browser code is a port of the Python checks. `tests/js/` replays the recorded fixtures and 50 recorded Python scenarios through it and requires identical reports (see Testing).
 
@@ -207,7 +207,7 @@ They replay the recorded fixtures and `tests/js/golden/scenarios.json` (50 scena
 
 `scripts/compare_live.py MINT` is the other script that talks to an RPC: it runs the Python CLI and the page's logic in node on the same mint and compares the flags.
 
-`scripts/record_example.py` is the only script that talks to an RPC. It writes a replayable fixture under `tests/fixtures/` and the matching report under `examples/`.
+`scripts/record_example.py` also talks to an RPC: it writes a replayable fixture under `tests/fixtures/` and the matching report under `examples/`.
 
 ## Disclaimer
 
