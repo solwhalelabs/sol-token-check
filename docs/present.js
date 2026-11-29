@@ -52,9 +52,9 @@
     if (md.status === "error") rows.push({ check: "Metadata", state: "not_checked", detail: md.reason });
     else rows.push({ check: "Metadata", state: "checked", detail: md.status === "not_found" ? "No metadata account found (mutability unknown, not \"none\")." : md.status === "embedded" || md.status === "found" ? (md.is_mutable ? "Mutable." : "Immutable.") : String(md.status) });
     var c = r.concentration || {};
-    if (c.status === "ok") rows.push({ check: "Holder concentration", state: "checked", detail: "20 largest token accounts only; shares are lower bounds." });
-    else if (c.status === "skipped") rows.push({ check: "Holder concentration", state: "n/a", detail: c.note });
-    else rows.push({ check: "Holder concentration", state: "not_checked", detail: c.reason || "unavailable" });
+    if (c.status === "ok") rows.push({ check: "Top holders", state: "checked", detail: "20 largest token accounts only; shares are lower bounds." });
+    else if (c.status === "skipped") rows.push({ check: "Top holders", state: "n/a", detail: c.note });
+    else rows.push({ check: "Top holders", state: "not_checked", detail: c.reason || "unavailable" });
     var lp = r.lp || {};
     if (lp.status === "error") rows.push({ check: "LP burn", state: "not_checked", detail: lp.reason });
     else if (lp.status === "unknown") rows.push({ check: "LP burn", state: "not_checked", detail: lp.reason });

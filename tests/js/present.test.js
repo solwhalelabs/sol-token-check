@@ -18,7 +18,7 @@ test("webText swaps command-line options for page fields and leaves other text a
 
 test("USDC sample (holder listing refused): concentration, LP and age are labelled NOT checked", () => {
   const rows = Object.fromEntries(P.checkStatuses(ex("usdc")).map((r) => [r.check, r]));
-  assert.strictEqual(rows["Holder concentration"].state, "not_checked");
+  assert.strictEqual(rows["Top holders"].state, "not_checked");
   assert.strictEqual(rows["LP burn"].state, "not_checked");
   assert.strictEqual(rows["Mint and freeze authority"].state, "checked");
   assert.strictEqual(rows["Token-2022 extensions"].state, "n/a");
@@ -34,7 +34,7 @@ test("a failed check is never labelled checked", () => {
   const r = ex("usdc");
   for (const k of ["metadata", "concentration", "lp", "age"]) r[k] = { status: "error", reason: "boom" };
   const rows = Object.fromEntries(P.checkStatuses(r).map((x) => [x.check, x]));
-  for (const k of ["Metadata", "Holder concentration", "LP burn", "Age"]) assert.strictEqual(rows[k].state, "not_checked", k);
+  for (const k of ["Metadata", "Top holders", "LP burn", "Age"]) assert.strictEqual(rows[k].state, "not_checked", k);
 });
 
 test("no score, rating or verdict wording in the page or presenter", () => {
