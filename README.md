@@ -2,7 +2,7 @@
 
 A read-only command-line tool that reads a Solana token's on-chain data and lists **facts and flags**. Each flag has a severity (`high`, `warn`, or `info`). The tool does not compute a score, a rating, or a verdict.
 
-> **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+> **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.
 
 - Python 3.9+, [standard library](https://docs.python.org/3/library/) only. No third-party package dependencies, and no API key is required.
 - Read-only: it only calls read RPC methods, never holds a key, never signs, and never sends a transaction.
@@ -211,7 +211,7 @@ They replay the recorded fixtures and `tests/js/golden/scenarios.json` (50 scena
 
 ## Disclaimer
 
-Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.
 
 ## Support / Tip jar
 

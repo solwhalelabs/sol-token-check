@@ -63,7 +63,7 @@
 
     section("Flags");
     if (!r.flags.length) {
-      out.appendChild(el("p", null, "No flags raised by the checks that ran. That does not mean the token is safe."));
+      out.appendChild(el("p", null, "No flags raised by the checks that ran. That does not mean the token is without risk."));
     }
     r.flags.forEach(function (f) {
       var card = el("div", "card flag " + f.severity);
@@ -145,7 +145,7 @@
       var known = e instanceof STC.RpcError || e instanceof STC.ValueError;
       fail("Could not read this token: " + (known ? e.message : "unexpected response from the RPC (" + String(e && e.message).slice(0, 120) + ")") +
            ". Nothing was checked, so there is no result to show." +
-           (known ? " Try a different RPC URL under Options (the official api.mainnet-beta.solana.com refuses requests from web pages)." : ""));
+           (known ? " Try a different RPC URL under Options (the official Solana mainnet RPC endpoint refuses requests from web pages)." : ""));
     } finally {
       running = false; go.disabled = false;
     }

@@ -53,7 +53,7 @@ def to_markdown(r):
     for f in r["flags"]:
         L.append("- **[%s] %s** (`%s`): %s" % (ICON[f["severity"]], f["title"], f["id"], f["explanation"]))
     if not r["flags"]:
-        L.append("No flags raised. That does not mean the token is safe.")
+        L.append("No flags raised. That does not mean the token is without risk.")
     L.append("")
 
     L += ["## Details", "", "### Token-2022 extensions", ""]

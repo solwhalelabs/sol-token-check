@@ -74,7 +74,7 @@
           <summary>Advanced</summary>
           <label for="rpc">RPC URL (optional)</label>
           <input id="rpc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300">
-          <p class="muted small">Every check is a read-only JSON-RPC call from your browser to this URL, and the URL is not stored anywhere. Only its host name is shown in results. By default it reads Solana on-chain data through a Solana RPC node from your browser. The official <code>api.mainnet-beta.solana.com</code> refuses requests that come from web pages, and keyless Solana RPC nodes usually refuse <code>getTokenLargestAccounts</code>, so <strong>holder concentration and LP burn usually show as &ldquo;not checked&rdquo;</strong> unless you enter an RPC URL that allows that method. Whoever runs the RPC node can see the address you look up and your IP address.</p>
+          <p class="muted small">Every check is a read-only JSON-RPC call from your browser to this URL, and the URL is not stored anywhere. Only its host name is shown in results. By default it reads Solana on-chain data through a Solana RPC node from your browser. The official Solana mainnet RPC endpoint refuses requests that come from web pages, and keyless Solana RPC nodes usually refuse <code>getTokenLargestAccounts</code>, so <strong>holder concentration and LP burn usually show as &ldquo;not checked&rdquo;</strong> unless you enter an RPC URL that allows that method. Whoever runs the RPC node can see the address you look up and your IP address.</p>
           <label for="pool">Raydium AMM v4 pool address (optional, for LP burn)</label>
           <input id="pool" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
           <label for="lpmint">or LP token mint address (optional, for LP burn)</label>
@@ -84,7 +84,7 @@
       </section>
       <details class="note">
         <summary>What a flag means</summary>
-        <p>This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.</p>
+        <p>This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.</p>
       </details>
     </div>
   </section>
@@ -111,7 +111,7 @@
 
       <h2>What it does not do</h2>
       <ul>
-        <li>It does not compute a score, a rating or a verdict, and it is not an audit.</li>
+        <li>It does not give a verdict on a token; it lists findings and flags only.</li>
         <li>It does not check creator or dev wallet share, bundled launches, honeypot or sell behaviour, liquidity depth, socials or creator history. Every report lists these under &ldquo;Not checked&rdquo;.</li>
         <li>It does not detect LP locks or unlock dates, identify who an authority is, read a transfer-hook program, or fetch off-chain metadata.</li>
         <li>Any check that cannot run (for example because the RPC refused the request) is shown as <strong>not checked</strong> with the reason. It is never shown as &ldquo;no flag&rdquo;.</li>

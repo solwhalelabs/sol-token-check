@@ -46,14 +46,14 @@ class ReportTests(NoNetworkTestCase):
         self.assertEqual(r["schema"], "sol-token-check/1")
         self.assertEqual(r["disclaimer"], C.DISCLAIMER)
         self.assertIn("Not financial advice", r["disclaimer"])
-        self.assertIn("does not mean a token is safe", r["disclaimer"])
+        self.assertIn("does not mean a token is without risk", r["disclaimer"])
         for f in r["flags"]:
             self.assertIn(f["severity"], ("info", "warn", "high"))
             self.assertTrue(f["explanation"])
         self.assertEqual(r["flag_counts"], {s: sum(1 for f in r["flags"] if f["severity"] == s) for s in ("high", "warn", "info")})
         self.assertEqual([f["severity"] for f in r["flags"]], sorted((f["severity"] for f in r["flags"]), key=lambda s: ("high", "warn", "info").index(s)))
         self.assertNotIn("score", r)
-        self.assertNotIn("verdict", json.dumps(r).lower().replace("no score or verdict", ""))
+        self.assertNotIn("verdict", json.dumps(r).lower().replace("with no verdict", ""))
         # the default Solana RPC refused holders that day: reported as not checked, never guessed
         self.assertEqual(r["concentration"]["status"], "error")
         self.assertIn("CONCENTRATION_NOT_CHECKED", {f["id"] for f in r["flags"]})
@@ -68,7 +68,7 @@ class ReportTests(NoNetworkTestCase):
         self.assertIn("Token-2022 extensions", md)
         self.assertIn("## Not checked", md)
         for banned in ("is safe", "audited", "guaranteed"):
-            self.assertNotRegex(md.replace("does not mean a token is safe", ""), banned)
+            self.assertNotRegex(md.replace("does not mean a token is without risk", ""), banned)
 
     def test_rpc_host_only_no_path_or_key(self):
         self.assertEqual(redact_url("https://rpc.example.invalid/v2/SECRETKEY?api-key=SECRET"), "https://rpc.example.invalid")

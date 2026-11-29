@@ -63,7 +63,7 @@
     out.appendChild(s);
 
     section("Flags");
-    if (!r.flags.length) out.appendChild(el("p", null, "No flags raised. That does not mean the token is safe."));
+    if (!r.flags.length) out.appendChild(el("p", null, "No flags raised. That does not mean the token is without risk."));
     r.flags.forEach(function (f) {
       var card = el("div", "card flag " + f.severity);
       var h = el("div");

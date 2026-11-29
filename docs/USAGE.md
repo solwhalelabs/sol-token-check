@@ -4,7 +4,7 @@ This is the command-line walkthrough for **sol-token-check**: install, every opt
 
 The flag table and what each check means live in the [README](../README.md). Thresholds are in [CRITERIA.md](CRITERIA.md). This page does not change those rules.
 
-> **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+> **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.
 
 The command is `sol-token-check` after `pip install .`, or `python3 -m sol_token_check` from a clone with no install. They are equivalent. The examples below use the module form so they work before an install.
 
@@ -46,7 +46,7 @@ The saved sample ([`examples/usdc.md`](../examples/usdc.md)) starts like this. I
 ```markdown
 # Token check: `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`
 
-> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.**
+> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.**
 
 Generated 2026-11-28T12:58:20Z from `https://api.mainnet-beta.solana.com` with sol-token-check 0.1.0. Read-only; no keys, no transactions.
 
@@ -166,7 +166,7 @@ Top-level keys in the saved USDC sample ([`examples/usdc.json`](../examples/usdc
   "generated_at": "2026-11-28T12:58:20Z",
   "rpc_host": "https://api.mainnet-beta.solana.com",
   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-  "disclaimer": "Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.",
+  "disclaimer": "Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.",
   "token": {
     "program": "SPL Token",
     "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -276,7 +276,7 @@ python3 -m sol_token_check EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v --fail-o
 echo $?    # 1
 ```
 
-A report with no `high` or `warn` flags would exit 0 with `--fail-on high` or `--fail-on warn`. That still does not mean the token is safe.
+A report with no `high` or `warn` flags would exit 0 with `--fail-on high` or `--fail-on warn`. That still does not mean the token is without risk.
 
 ### Exit codes
 

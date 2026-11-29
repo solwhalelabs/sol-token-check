@@ -25,5 +25,5 @@ NEW_TOKEN_HOURS = 48
 RECENT_TOKEN_DAYS = 7
 
 DISCLAIMER = ("Not financial advice. This tool reports facts read from on-chain data at one moment in time. "
-              "A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. "
-              "It is not an audit and gives no score or verdict.")
+              "A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. "
+              "It lists findings and flags only, with no verdict.")

@@ -71,7 +71,7 @@ test("no tip jar, and no wallet address on the web page other than public progra
 
 test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, honest limits", () => {
   const html = read("index.html");
-  assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
+  assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam\. It lists findings and flags only, with no verdict\./);
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /href="https:\/\/github\.com\/solwhalelabs"/);
   assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/solwhale-watch-pay\/"[^>]*>SolWhale Watch reports<\/a>/);
