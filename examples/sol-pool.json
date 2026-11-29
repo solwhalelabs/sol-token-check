@@ -52,7 +52,7 @@
     },
     "lp_supply_raw": "60039813703542",
     "lp_supply_ui": "60039.813703542",
-    "reason": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+    "reason": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
   },
   "age": {
     "status": "capped",
@@ -80,7 +80,7 @@
       "id": "LP_UNKNOWN",
       "severity": "info",
       "title": "LP burn: unknown",
-      "explanation": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.",
+      "explanation": "LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.",
       "checklist_item": 5
     },
     {

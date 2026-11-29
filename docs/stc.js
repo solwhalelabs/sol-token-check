@@ -193,7 +193,7 @@
         if (!resp.ok) {
           var hdr = resp.headers && resp.headers.get ? resp.headers.get("x-ratelimit-method-limit") : null;
           if (resp.status === 429 && hdr === "0")
-            throw new RpcError("this RPC endpoint does not allow " + method + " on its free tier (HTTP 429, method limit 0)", 429);
+            throw new RpcError("this RPC endpoint does not allow " + method + " on its current plan (HTTP 429, method limit 0)", 429);
           var msg = (isObj(data) && isObj(data.error) && data.error.message) ? String(data.error.message).slice(0, 200) : null;
           last = new RpcError("HTTP " + resp.status + " from RPC" + (msg ? ": " + msg : ""), resp.status);
           if ([429, 502, 503, 504].indexOf(resp.status) >= 0 && attempt < this.retries) {
@@ -802,7 +802,7 @@
     try { rh = await resolveHolders(rpc, lpMint); }
     catch (e) {
       if (e instanceof RpcError) {
-        return unknown("LP holders could not be read: " + String(e.message).slice(0, 200) + ". Free Solana RPC nodes often restrict getTokenLargestAccounts; " +
+        return unknown("LP holders could not be read: " + String(e.message).slice(0, 200) + ". Keyless Solana RPC nodes often restrict getTokenLargestAccounts; " +
                        "try another endpoint with --rpc-url.");
       }
       throw e;
@@ -972,7 +972,7 @@
         if (e instanceof RpcError || e instanceof ValueError) {
           reason = String(e.message).slice(0, 300);
           if (e instanceof RpcError && (name === "concentration" || name === "lp")) {
-            reason += ". Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.";
+            reason += ". Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.";
           }
         } else {
           // The Python tool would crash here. In a page, an unexpected response shape must still never read as "no flag".

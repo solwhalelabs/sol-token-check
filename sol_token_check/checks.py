@@ -647,7 +647,7 @@ def check_lp(rpc, mint, lp_mint=None, raydium_pool=None):
     try:
         rows, resolved, note = resolve_holders(rpc, lp_mint)
     except RpcError as e:
-        return unknown("LP holders could not be read: %s. Free Solana RPC nodes often restrict getTokenLargestAccounts; "
+        return unknown("LP holders could not be read: %s. Keyless Solana RPC nodes often restrict getTokenLargestAccounts; "
                        "try another endpoint with --rpc-url." % str(e)[:200])
     if not resolved:
         return unknown("LP holders could not be resolved to owners: " + (note or "unknown error"))

@@ -38,7 +38,7 @@ window.SAMPLE_REPORT = {
  },
  "concentration": {
   "status": "error",
-  "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+  "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
  },
  "lp": {
   "status": "unknown",
@@ -86,7 +86,7 @@ window.SAMPLE_REPORT = {
    "id": "CONCENTRATION_NOT_CHECKED",
    "severity": "info",
    "title": "Concentration could not be checked",
-   "explanation": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+   "explanation": "this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
   },
   {
    "id": "LP_UNKNOWN",
@@ -110,7 +110,7 @@ window.SAMPLE_REPORT = {
  "not_checked": [
   {
    "check": "concentration",
-   "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
+   "reason": "this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url."
   },
   {
    "check": "creator/dev wallet share",

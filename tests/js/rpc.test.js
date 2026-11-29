@@ -50,7 +50,7 @@ test("default RPC is the keyless PublicNode endpoint", () => {
 
 test("HTTP 429 with method limit 0 fails at once (no retry); other 429 retries then fails", async () => {
   let n = 0;
-  await assert.rejects(() => mk(async () => { n++; return resp(429, { error: { message: "Too many requests" } }, { "x-ratelimit-method-limit": "0" }); }).call("getTokenLargestAccounts", ["m"]), /does not allow getTokenLargestAccounts on its free tier/);
+  await assert.rejects(() => mk(async () => { n++; return resp(429, { error: { message: "Too many requests" } }, { "x-ratelimit-method-limit": "0" }); }).call("getTokenLargestAccounts", ["m"]), /does not allow getTokenLargestAccounts on its current plan/);
   assert.strictEqual(n, 1);
   n = 0;
   await assert.rejects(() => mk(async () => { n++; return resp(429, "{}"); }).call("getAccountInfo", ["m"]), /HTTP 429/);

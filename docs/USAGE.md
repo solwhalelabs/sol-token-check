@@ -59,7 +59,7 @@ Generated 2026-11-28T12:58:20Z from `https://api.mainnet-beta.solana.com` with s
 | Supply / decimals | 8805238811.258652 / 6 |
 | Mint authority | present (`BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG`) |
 | Freeze authority | present (`7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar`) |
-| Concentration | this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url. |
+| Concentration | this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url. |
 | Metadata | mutable; update authority `2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9` |
 | LP burn | unknown |
 | Age | unknown (paging capped on a busy mint; 2000 signatures spanned 0m, which is not a useful age) |
@@ -69,7 +69,7 @@ Generated 2026-11-28T12:58:20Z from `https://api.mainnet-beta.solana.com` with s
 - **[HIGH] Mint authority is present** (`MINT_AUTHORITY_LIVE`): BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG can create new tokens at any time, which dilutes holders. Issuer-controlled tokens such as stablecoins do this on purpose, so read it as 'who controls it?', not as proof of a problem.
 - **[HIGH] Freeze authority is present** (`FREEZE_AUTHORITY_LIVE`): 7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar can freeze any holder's token account so it cannot transfer. Regulated issuers keep this on purpose; on other tokens it is a control risk.
 - **[WARN] Metadata is mutable** (`METADATA_MUTABLE`): The update authority 2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9 can change the token's name, symbol, image link and creators. Many legitimate projects leave this on.
-- **[info] Concentration could not be checked** (`CONCENTRATION_NOT_CHECKED`): this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). …
+- **[info] Concentration could not be checked** (`CONCENTRATION_NOT_CHECKED`): this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). …
 ```
 
 The report then continues with Details (extensions, holders, metadata, LP, age) and a **Not checked** section, and it repeats the disclaimer at the bottom. A Token-2022 example, including uninterpreted extensions listed as "not checked", is in [`examples/pyusd.md`](../examples/pyusd.md).
@@ -228,7 +228,7 @@ The saved sample ([`examples/sol-pool.md`](../examples/sol-pool.md)) recorded th
 ```
 
 ```
-- **[info] LP burn: unknown** (`LP_UNKNOWN`): LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+- **[info] LP burn: unknown** (`LP_UNKNOWN`): LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 ```
 
 If both flags are set and the addresses disagree, that is not a fatal error: LP burn is reported as `unknown` (`LP_UNKNOWN`) with a reason of the form `--lp-mint … does not match the pool's LP mint …`, and the rest of the report still runs. The same `LP_UNKNOWN` path is used when the pool account is missing, is not Raydium AMM v4, does not hold this token, or LP holders cannot be read.
@@ -306,7 +306,7 @@ See the [README flag table](../README.md#what-it-checks) and [CRITERIA.md](CRITE
 | `error: account not found on this RPC (wrong address, wrong cluster, or closed)` (exit 2) | The address is well-formed but this RPC has no account there. | Check the mint, and that the RPC is on the same cluster (the default is mainnet). |
 | `error: address is not owned by the SPL Token or Token-2022 program` (exit 2) | The account exists but is not a token mint. | Pass the mint, not a wallet or an arbitrary program account. |
 | `error: address is a token program account but not a mint` (exit 2) | The address is likely a token *account*. | Pass the mint address for that token. |
-| `CONCENTRATION_NOT_CHECKED` and/or `LP_UNKNOWN`, text about HTTP 429 and "method limit 0" | The RPC refused `getTokenLargestAccounts` on its free tier. The tool fails that method immediately (it does not retry a method the endpoint does not allow) and continues. Authorities, extensions, supply, metadata and age still run. | Pass `--rpc-url` (or set `SOL_RPC_URL`) to an endpoint that allows the method. Many providers' free tiers do. |
+| `CONCENTRATION_NOT_CHECKED` and/or `LP_UNKNOWN`, text about HTTP 429 and "method limit 0" | The RPC refused `getTokenLargestAccounts` on its current plan. The tool fails that method immediately (it does not retry a method the endpoint does not allow) and continues. Authorities, extensions, supply, metadata and age still run. | Pass `--rpc-url` (or set `SOL_RPC_URL`) to an endpoint that allows the method. Many providers' no-cost plans do. |
 | Holder or LP data is present on one RPC and missing on another | Facts come from one RPC at one moment. Endpoints differ in method allow-lists and history. | Compare `rpc_host` in the report. Do not treat two RPCs as interchangeable. |
 | Age is "unknown (paging capped on a busy mint; … 0m …)" or `AGE_CAPPED` | The scan hit `--max-pages` and the signatures all fell in a short window (under an hour). That is recent activity, not the token's age. | Raise `--max-pages`, or treat age as not determined. The saved USDC example shows this. |
 | Age is "at least …" (`AGE_CAPPED` or `AGE_LOWER_BOUND`) | Paging was capped. If a metadata-account history was used, the token is at least that old; the real age may be longer. `NEW_TOKEN` is not raised when capped. | Raise `--max-pages` to look further back. Remember that pruned RPC history can still overstate newness. |
