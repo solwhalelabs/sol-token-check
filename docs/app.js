@@ -31,6 +31,25 @@
     var td = el("td", cls || null); td.appendChild(mono ? el("code", null, v) : document.createTextNode(String(v)));
     tr.appendChild(td); table.appendChild(tr);
   }
+  // audit-10 r2 P2-5: an address as first4…last4, the full value in its title, plus a Copy button.
+  function addrNodes(full) {
+    var c = el("code", null, P.shortAddr(full)); c.title = full;
+    var b = el("button", "linkish stc-copy", "Copy"); b.type = "button";
+    b.setAttribute("aria-label", "Copy full address " + full);
+    b.addEventListener("click", function () {
+      var n = window.navigator;
+      if (n && n.clipboard && n.clipboard.writeText) n.clipboard.writeText(full).then(function () { b.textContent = "Copied"; }, function () {});
+    });
+    return [c, document.createTextNode(" "), b];
+  }
+  function kvAddr(table, k, before, full, after) {
+    var tr = el("tr"); tr.appendChild(el("th", null, k));
+    var td = el("td");
+    if (before) td.appendChild(document.createTextNode(before));
+    addrNodes(full).forEach(function (n) { td.appendChild(n); });
+    if (after) td.appendChild(document.createTextNode(after));
+    tr.appendChild(td); table.appendChild(tr);
+  }
   function section(title) { out.appendChild(el("h2", null, title)); }
   function fail(msg) { out.textContent = ""; errBox.textContent = msg; errBox.hidden = false; }
 
@@ -43,7 +62,7 @@
     var head = el("h2", "stc-result-h", (md.name || md.symbol) ? "Result: " + [md.name, md.symbol ? "(" + md.symbol + ")" : ""].filter(Boolean).join(" ") : "Result");
     head.id = "result-h"; head.tabIndex = -1;
     out.appendChild(head);
-    out.appendChild(el("code", null, r.mint));
+    var mintLine = el("p", "stc-mint"); addrNodes(r.mint).forEach(function (n) { mintLine.appendChild(n); }); out.appendChild(mintLine);
     out.appendChild(el("p", "muted", P.checkedAt(opts.checkedAt || new Date())));
     var issuer = P.issuerNote(r.mint);
     if (issuer) out.appendChild(el("p", "card stc-issuer", issuer));
@@ -53,8 +72,10 @@
     kv(s, "Findings", fc.high + " high, " + fc.warn + " warning" + (fc.warn === 1 ? "" : "s") + ", " + fc.info + " note" + (fc.info === 1 ? "" : "s"));
     kv(s, "Token program", t.program === "Token-2022" ? "Token-2022 (the newer token program, with optional extensions)" : "Original SPL token program");
     kv(s, "Supply", P.groupNum(t.supply_ui) + " tokens");
-    kv(s, "Mint authority", a.mint_authority ? "Active: " + a.mint_authority + " can create new tokens" : "Revoked: no one can create new tokens");
-    kv(s, "Freeze authority", a.freeze_authority ? "Active: " + a.freeze_authority + " can freeze holders' tokens" : "Revoked: no one can freeze holders' tokens");
+    if (a.mint_authority) kvAddr(s, "Mint authority", "Active: ", a.mint_authority, " can create new tokens");
+    else kv(s, "Mint authority", "Revoked: no one can create new tokens");
+    if (a.freeze_authority) kvAddr(s, "Freeze authority", "Active: ", a.freeze_authority, " can freeze holders' tokens");
+    else kv(s, "Freeze authority", "Revoked: no one can freeze holders' tokens");
     if (c && c.status === "ok") {
       kv(s, "Top holders", "Largest holder " + pct(c.all_top1_pct) + ", top 10 " + pct(c.all_top10_pct) + " of supply");
       // Only when we could tell wallets from pools; never print "n/a" to a visitor.
@@ -65,8 +86,9 @@
     } else {
       kv(s, "Top holders", P.TOP_HOLDERS_UNAVAILABLE, false, "nc");
     }
-    kv(s, "Metadata", (md.status === "found" || md.status === "embedded")
-      ? (md.is_mutable ? "Can still be changed by " + md.update_authority : "Locked: the name, symbol and image can't change")
+    if ((md.status === "found" || md.status === "embedded") && md.is_mutable && md.update_authority) kvAddr(s, "Metadata", "Can still be changed by ", md.update_authority, "");
+    else kv(s, "Metadata", (md.status === "found" || md.status === "embedded")
+      ? (md.is_mutable ? "Can still be changed" : "Locked: the name, symbol and image can't change")
       : (md.status === "error" ? "Could not be checked" : (md.status === "not_found" ? "No metadata found" : "Unknown")), false, md.status === "error" ? "nc" : null);
     var lps = r.lp && r.lp.status;
     kv(s, "LP burn", (!lps || lps === "unknown") ? "Not checked (add a pool under Advanced)" : (lps === "error" ? "Could not be checked" : P.humanText(lps)), false, (!lps || lps === "unknown" || lps === "error") ? "nc" : null);
@@ -82,9 +104,9 @@
       var card = el("div", "card flag " + f.severity);
       var h = el("div");
       h.appendChild(el("span", "sev " + f.severity, P.sevLabel(f.severity)));
-      h.appendChild(el("strong", null, v.title));
+      h.appendChild(el("strong", null, P.shortAddrsIn(v.title)));
       card.appendChild(h);
-      if (v.text) card.appendChild(el("p", null, v.text));
+      if (v.text) card.appendChild(el("p", null, P.shortAddrsIn(v.text)));
       out.appendChild(card);
     });
 
@@ -102,7 +124,7 @@
       section("Largest holders");
       var ht = el("table");
       c.top_holders.slice(0, 10).forEach(function (h, i) {
-        kv(ht, "#" + (i + 1) + " " + pct(h.pct), (h.owner || h.token_accounts[0]) + " (" + P.humanText(h.kind) + (h.label ? ": " + h.label : "") + ")", true);
+        kvAddr(ht, "#" + (i + 1) + " " + pct(h.pct), "", h.owner || h.token_accounts[0], " (" + P.humanText(h.kind) + (h.label ? ": " + h.label : "") + ")");
       });
       out.appendChild(ht);
       out.appendChild(el("p", "muted small", "From the 20 largest holdings only, so a holder's real share can be higher."));
@@ -111,7 +133,7 @@
     if (r.lp && r.lp.burned_pct !== null && r.lp.burned_pct !== undefined) {
       section("LP burn");
       var lt = el("table");
-      kv(lt, "LP token", r.lp.lp_mint, true);
+      kvAddr(lt, "LP token", "", r.lp.lp_mint, "");
       kv(lt, "Burned", pct(r.lp.burned_pct));
       kv(lt, "Held by programs", pct(r.lp.program_held_pct));
       kv(lt, "Held by wallets", pct(r.lp.wallet_held_pct));

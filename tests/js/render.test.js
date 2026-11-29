@@ -12,7 +12,7 @@ function mk(tag) {
   return { tagName: tag.toUpperCase(), children: [], className: "", hidden: false, value: "", disabled: false, listeners: {}, _t: "", id: "", tabIndex: 0, focused: false,
     get textContent() { return this._t + this.children.map((c) => c.textContent).join(" "); },
     set textContent(v) { this._t = String(v); this.children = []; },
-    appendChild(c) { this.children.push(c); return c; }, addEventListener(e, f) { (this.listeners[e] = this.listeners[e] || []).push(f); },
+    appendChild(c) { this.children.push(c); return c; }, setAttribute(k, v) { this["@" + k] = String(v); }, addEventListener(e, f) { (this.listeners[e] = this.listeners[e] || []).push(f); },
     focus() { this.focused = true; }, getBoundingClientRect() { return { top: 900, height: 64 }; } };
 }
 function load(stc) {
@@ -94,3 +94,22 @@ test("Top holders: no 'n/a' when wallets can't be told from pools; supply groupe
   assert.ok(visible.includes("2,000,000,000 tokens"));
   assert.ok(tech.textContent.includes("Exact supply 2000000000 (6 decimals)."));
 });
+
+test("audit-10 r2: full addresses are shortened to first4…last4, with the full value in a title and a Copy button", async () => {
+  const calls = [], { ids } = load(fakeStc(ex("usdc"), calls));
+  ids.mint.value = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  ids.go.listeners.click[0](); await tick(); await tick();
+  const text = ids.out.textContent;
+  for (const full of ["BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG", "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar", "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"]) {
+    const vis = text.replace(/Technical details[\s\S]*$/, "");
+    assert.ok(!vis.includes(full), "full address not in visible text: " + full);
+    assert.ok(vis.includes(full.slice(0, 4) + "\u2026" + full.slice(-4)), "short form shown: " + full);
+  }
+  const codes = []; (function walk(n) { if (n.tagName === "CODE") codes.push(n); (n.children || []).forEach(walk); })(ids.out);
+  const mintAuth = codes.find((c) => c.title === "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG");
+  assert.ok(mintAuth, "full value kept in the title");
+  assert.strictEqual(mintAuth.textContent, "BJE5\u20265ruG");
+  const btns = []; (function walk(n) { if (n.tagName === "BUTTON") btns.push(n); (n.children || []).forEach(walk); })(ids.out);
+  assert.ok(btns.some((b) => b["@aria-label"] === "Copy full address BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG" && b.textContent === "Copy"));
+});
+

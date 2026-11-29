@@ -154,7 +154,12 @@
     return rows;
   }
 
-  return { webText: webText, pct: pct, groupNum: groupNum, ageRow: ageRow, ageNote: ageNote, humanAge: humanAge, checkStatuses: checkStatuses, plainReason: plainReason,
+  // audit-10 r2 P2-5: full Solana addresses are shown as first4…last4 so results fit a 390px screen;
+  // the page keeps the full value in a title and a Copy button.
+  var B58 = /\b[1-9A-HJ-NP-Za-km-z]{32,44}\b/g;
+  function shortAddr(a) { a = String(a || ""); return a.length > 12 ? a.slice(0, 4) + "\u2026" + a.slice(-4) : a; }
+  function shortAddrsIn(s) { return s == null ? s : String(s).replace(B58, shortAddr); }
+  return { shortAddr: shortAddr, shortAddrsIn: shortAddrsIn, webText: webText, pct: pct, groupNum: groupNum, ageRow: ageRow, ageNote: ageNote, humanAge: humanAge, checkStatuses: checkStatuses, plainReason: plainReason,
     checkName: checkName, extName: extName, humanText: humanText, flagView: flagView, sevLabel: sevLabel, issuerNote: issuerNote, checkedAt: checkedAt,
     TOP_HOLDERS_UNAVAILABLE: TOP_HOLDERS_UNAVAILABLE };
 });

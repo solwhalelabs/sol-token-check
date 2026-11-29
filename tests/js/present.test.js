@@ -99,3 +99,10 @@ test("audit-10: supply is grouped for reading", () => {
   assert.strictEqual(P.groupNum("0.000123"), "0.000123");
   assert.strictEqual(P.groupNum("n/a"), "n/a");
 });
+
+test("audit-10 r2: shortAddr and shortAddrsIn", () => {
+  assert.strictEqual(P.shortAddr("BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG"), "BJE5\u20265ruG");
+  assert.strictEqual(P.shortAddrsIn("BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG can create new tokens at any time."), "BJE5\u20265ruG can create new tokens at any time.");
+  assert.strictEqual(P.shortAddrsIn("Token-2022 transfer fee of 0 bps."), "Token-2022 transfer fee of 0 bps.");
+});
+
