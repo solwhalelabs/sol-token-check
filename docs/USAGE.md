@@ -90,7 +90,7 @@ usage: sol-token-check [-h] [--rpc-url RPC_URL] [--json] [--raydium-pool ADDR]
                        mint
 
 Read-only Solana token fact checker. Reports flags with plain explanations; no
-score, no verdict. Not financial advice; no flags does not mean safe.
+score, no verdict. A report with no flags does not mean a token is without risk.
 
 positional arguments:
   mint                  token mint address
