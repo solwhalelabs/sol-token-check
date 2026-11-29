@@ -60,7 +60,8 @@ test("no tip jar, and no wallet address on the web page other than public progra
     "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s", "11111111111111111111111111111111",
     "1nc1nerator11111111111111111111111111111111", "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
     "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL",
-    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"   // USDT, PYUSD (issuer notes)
   ]);
   for (const [f, txt] of all) {
     assert.ok(!/tip jar|tip page|donat/i.test(txt), f + " mentions tips");
@@ -96,4 +97,22 @@ test("R1: the page says Top holders and ends with a next step", () => {
   const end = html.lastIndexOf('<section class="card funnel">');
   assert.ok(end > html.indexOf("<h2>How it works</h2>"), "end CTA after How it works");
   assert.ok(html.slice(end).includes('href="#mint">Check another token</a>'));
+});
+
+test("audit-10: Top holders go through the read-only proxy only with the default RPC; Scope and closed Technical details", () => {
+  const app = read("app.js"), html = read("index.html");
+  assert.ok(app.includes('var HOLDERS_PROXY = "https://api.solwhalelabs.com/rpc/scan";'));
+  assert.ok(/method === "getTokenLargestAccounts" \? proxy\.call\(method, params\) : rpc\.call\(method, params\)/.test(app), "only that one method uses the proxy");
+  assert.ok(app.includes("if (rpcUrl !== STC.DEFAULT_RPC_URL) return { rpc: rpc, via: null };"), "a custom RPC URL is used for everything");
+  const csp = /Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.match(csp, /connect-src https:/, "CSP already allows https RPC hosts, the proxy included");
+  assert.match(html, /<h2 id="scope-h">Scope<\/h2>/);
+  assert.ok(!html.includes("What it does not do"));
+  const tech = html.slice(html.indexOf('<details class="note stc-tech" id="tech">'), html.indexOf("</details>", html.indexOf('id="tech"')));
+  assert.ok(tech.includes("<summary>Technical details</summary>") && tech.includes('<h2 id="what-h">What it checks</h2>') && tech.includes("<h2>How it works</h2>"));
+  assert.ok(!/<details[^>]*id="tech"[^>]*open/.test(html), "closed by default");
+  assert.ok(tech.includes("Lookups go from your browser to PublicNode's Solana RPC."), "PublicNode line kept (site rule)");
+  assert.ok(!/MINT_AUTHORITY_LIVE|FREEZE_AUTHORITY_LIVE/.test(html), "no flag ids on the page");
+  const adv = html.slice(html.indexOf('<details class="advanced">'), html.indexOf("</details>", html.indexOf('<details class="advanced">')));
+  assert.ok(adv.includes("Top holders list comes through our server (api.solwhalelabs.com)"));
 });

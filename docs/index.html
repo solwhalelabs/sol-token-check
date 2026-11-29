@@ -109,7 +109,7 @@
           <summary>Advanced</summary>
           <label for="rpc">RPC URL (optional)</label>
           <input id="rpc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300">
-          <p class="muted small">Every check is a read-only JSON-RPC call from your browser to this URL, and the URL is not stored anywhere. Only its host name is shown in results. By default it reads Solana on-chain data through a Solana RPC node from your browser. The official Solana mainnet RPC endpoint refuses requests that come from web pages, and keyless Solana RPC nodes usually refuse <code>getTokenLargestAccounts</code>, so <strong>holder concentration and LP burn usually show as &ldquo;not checked&rdquo;</strong> unless you enter an RPC URL that allows that method. Whoever runs the RPC node can see the address you look up and your IP address.</p>
+          <p class="muted small">By default, lookups go from your browser to PublicNode's Solana RPC, and the Top holders list comes through our server (api.solwhalelabs.com), which asks a Solana RPC provider and doesn't store the address. If you enter your own RPC URL, every lookup, Top holders included, goes from your browser to that URL. It isn't stored, and only its host name is shown in results. Whoever runs an RPC node can see the address you look up and your IP address.</p>
           <label for="pool">Raydium AMM v4 pool address (optional, for LP burn)</label>
           <input id="pool" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
           <label for="lpmint">or LP token mint address (optional, for LP burn)</label>
@@ -132,33 +132,36 @@
       <p class="muted small">An optional paid report from SolWhale Labs. Token Check works without it.</p>
     </section>
 
-    <section aria-labelledby="what-h">
-      <h2 id="what-h">What it checks</h2>
-      <table>
-        <tr><th>Mint and freeze authority</th><td><code>MINT_AUTHORITY_LIVE</code>, <code>FREEZE_AUTHORITY_LIVE</code> (high). Present means someone can create new tokens or freeze holder accounts. A regulated stablecoin will normally raise both: read that as &ldquo;who controls it?&rdquo;, not as proof of a problem.</td></tr>
-        <tr><th>Token-2022 extensions</th><td>Transfer fee, transfer hook, permanent delegate, non-transferable, default-frozen accounts (high); mint close authority, pausable, metadata pointer authority (warn). The jsonParsed view is cross-checked against the raw account bytes. An extension this tool does not interpret is listed as <strong>not checked</strong>, never as clear.</td></tr>
-        <tr><th>Metadata</th><td>Whether the Metaplex (or Token-2022 embedded) metadata can still be changed. The metadata URI is recorded, never fetched.</td></tr>
-        <tr><th>Top holders</th><td>Top-10 wallets above 30% or the largest wallet above 10% of supply (high), over the 20 largest token accounts only, so shares are lower bounds. &ldquo;Program-controlled&rdquo; owners (pools, vaults, multisigs) are separated from wallets but cannot always be told apart.</td></tr>
-        <tr><th>LP burn</th><td>Only if you give a Raydium AMM v4 pool or an LP mint: how much of the LP supply sits at a burn address. Never reported as &ldquo;locked&rdquo;.</td></tr>
-        <tr><th>Age</th><td>Time since the oldest transaction signature the RPC returned. Nodes can prune history, so a token can look newer than it is; a capped scan is shown as a lower bound or as not determined.</td></tr>
-      </table>
-      <p class="muted">Thresholds and flag ids are the same as the <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">open-source command-line tool</a> (<a href="https://github.com/solwhalelabs/sol-token-check/blob/main/docs/CRITERIA.md" rel="noopener noreferrer">criteria</a>).</p>
-
-      <h2>What it does not do</h2>
+    <section aria-labelledby="scope-h">
+      <h2 id="scope-h">Scope</h2>
       <ul>
-        <li>It does not give a verdict on a token; it lists findings and flags only.</li>
-        <li>It does not check creator or dev wallet share, bundled launches, honeypot or sell behaviour, liquidity depth, socials or creator history. Every report lists these under &ldquo;Not checked&rdquo;.</li>
-        <li>It does not detect LP locks or unlock dates, identify who an authority is, read a transfer-hook program, or fetch off-chain metadata.</li>
-        <li>Any check that cannot run (for example because the RPC refused the request) is shown as <strong>not checked</strong> with the reason. It is never shown as &ldquo;no flag&rdquo;.</li>
+        <li>Facts read from the chain at one moment, with no verdict on the token.</li>
+        <li>Not covered: creator wallet share, sell tests, liquidity depth, LP locks, socials and launch history.</li>
+        <li>A check that can't run is shown as <strong>not checked</strong>, never shown as &ldquo;no flag&rdquo;.</li>
       </ul>
 
-      <h2>How it works</h2>
-      <ul>
-        <li>Facts are read at <code>finalized</code> commitment, at one moment in time, from one RPC node. Different nodes can disagree.</li>
-        <li>Only four read-only RPC methods are used: <code>getAccountInfo</code>, <code>getMultipleAccounts</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code>.</li>
-        <li>Token Check never connects to a wallet: there is no signing, no transaction, no account, no analytics, no cookies and no third-party scripts. Apart from loading this page from GitHub Pages (which sees your IP address, like any web host), the only network requests are the RPC calls above, made from your browser to the RPC URL.</li>
-        <li>Open source (MIT): <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">github.com/solwhalelabs/sol-token-check</a>. The same checks are available as a Python command-line tool.</li>
-      </ul>
+      <details class="note stc-tech" id="tech">
+        <summary>Technical details</summary>
+        <h2 id="what-h">What it checks</h2>
+        <table>
+          <tr><th>Mint and freeze authority</th><td>High if present: someone can create new tokens or freeze holder accounts. A regulated stablecoin will normally raise both: read that as &ldquo;who controls it?&rdquo;, not as proof of a problem.</td></tr>
+          <tr><th>Token-2022 extensions</th><td>Transfer fee, transfer hook, permanent delegate, non-transferable, default-frozen accounts (high); mint close authority, pausable, metadata pointer authority (warning). The parsed view is cross-checked against the raw account bytes. An extension this tool does not interpret is listed as <strong>not checked</strong>, never as clear.</td></tr>
+          <tr><th>Metadata</th><td>Whether the Metaplex (or Token-2022 built-in) metadata can still be changed. The metadata link is recorded, never fetched.</td></tr>
+          <tr><th>Top holders</th><td>High if the top 10 wallets hold over 30% or the largest over 10% of supply, over the 20 largest token accounts only, so shares are lower bounds. &ldquo;Program-controlled&rdquo; owners (pools, vaults, multisigs) are separated from wallets but cannot always be told apart.</td></tr>
+          <tr><th>LP burn</th><td>Only if you give a Raydium AMM v4 pool or an LP mint: how much of the LP supply sits at a burn address. Never reported as &ldquo;locked&rdquo;.</td></tr>
+          <tr><th>Age</th><td>Time since the oldest transaction signature found, reading at most 5,000 of the newest. Nodes can prune history, so a token can look newer than it is. When a busy token's first transaction is out of reach, the page says &ldquo;Older than we could measure&rdquo; instead of showing a small number.</td></tr>
+        </table>
+        <p class="muted">Thresholds and flag ids are the same as the <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">open-source command-line tool</a> (<a href="https://github.com/solwhalelabs/sol-token-check/blob/main/docs/CRITERIA.md" rel="noopener noreferrer">criteria</a>). Flag ids are listed under each result's technical details.</p>
+
+        <h2>How it works</h2>
+        <ul>
+          <li>Facts are read at <code>finalized</code> commitment, at one moment in time. Different nodes can disagree.</li>
+          <li>Only four read-only RPC methods are used: <code>getAccountInfo</code>, <code>getMultipleAccounts</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code>.</li>
+          <li>Lookups go from your browser to PublicNode's Solana RPC. With that default, the Top holders read (<code>getTokenLargestAccounts</code>) goes through our server (api.solwhalelabs.com) to a Solana RPC provider instead, because keyless nodes refuse it; the server forwards only read-only calls and doesn't store the address. With your own RPC URL, every call goes from your browser to that URL.</li>
+          <li>Token Check never connects to a wallet: there is no signing, no transaction, no account, no analytics, no cookies and no third-party scripts. Apart from loading this page from GitHub Pages (which sees your IP address, like any web host), the only network requests are the RPC calls above.</li>
+          <li>Open source (MIT): <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">github.com/solwhalelabs/sol-token-check</a>. The same checks are available as a Python command-line tool.</li>
+        </ul>
+      </details>
     </section>
     <section class="card funnel"><p><strong>Want the full picture?</strong> <a href="https://solwhalelabs.com/solwhale-watch-pay/#how-to-pay" rel="noopener noreferrer">Order a SolWhale Token Report (3 USDC)</a> &middot; <a href="#mint">Check another token</a></p></section>
   </div>
