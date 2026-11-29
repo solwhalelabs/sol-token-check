@@ -14,7 +14,7 @@
     [/Pass --raydium-pool or --lp-mint to check/g, "Enter a Raydium AMM v4 pool address or an LP token mint in the optional fields to check"],
     [/Pass --lp-mint instead if you know the LP mint\./g, "Enter the LP token mint instead if you know it."],
     [/--lp-mint (\S+) does not match/g, "The LP token mint $1 does not match"],
-    [/try another endpoint with --rpc-url/g, "try another endpoint in the RPC URL field"],
+    [/try another endpoint with --rpc-url/g, "try another endpoint in the Custom RPC field"],
     [/Raise --max-pages to look further back, or treat age as not determined\./g,
      "Treat age as not determined, or use the command-line tool with a higher --max-pages."],
     [/Raise --max-pages to look further back\./g, "Use the command-line tool with a higher --max-pages to look further back."]

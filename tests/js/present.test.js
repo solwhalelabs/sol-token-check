@@ -10,7 +10,7 @@ const ex = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, "examples", n + ".j
 
 test("webText swaps command-line options for page fields and leaves other text alone", () => {
   assert.match(P.webText("Pass --raydium-pool or --lp-mint to check whether"), /Enter a Raydium AMM v4 pool address or an LP token mint in the optional fields to check whether/);
-  assert.match(P.webText("try another endpoint with --rpc-url."), /RPC URL field/);
+  assert.match(P.webText("try another endpoint with --rpc-url."), /Custom RPC field/);
   assert.match(P.webText("--lp-mint ABC does not match the pool"), /^The LP token mint ABC does not match/);
   assert.ok(!/--rpc-url|--lp-mint|--raydium-pool/.test(P.webText(ex("usdc").lp.reason)));
   assert.strictEqual(P.webText("Mint authority is present"), "Mint authority is present");

@@ -224,7 +224,7 @@
     if (/account not found/.test(m)) return "We couldn't find this address on Solana. Check it and try again.";
     if (/not owned by the SPL Token or Token-2022 program/.test(m)) return "This address isn't a token. Paste a token's address (its mint).";
     if (/not a mint/.test(m)) return "This is a holder's token account, not the token itself. Paste the token's address (its mint).";
-    return "We couldn't reach the Solana network just now, so nothing was checked. Try again in a minute." + (custom ? " If you set your own RPC URL under Advanced, check it." : "");
+    return "We couldn't reach the Solana network just now, so nothing was checked. Try again in a minute." + (custom ? " If you set a custom RPC under Advanced options, check it." : "");
   }
 
   go.addEventListener("click", run);

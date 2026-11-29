@@ -63,7 +63,11 @@ test("no tip jar, and no wallet address on the web page other than public progra
     "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
     "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"   // USDT, PYUSD (issuer notes)
   ]);
-  for (const [f, txt] of all) {
+  for (const [f, txt0] of all) {
+    // r4: the shared site footer links the hub's /tip/ page (CEO); the tool page itself carries no tip copy or address.
+    const foot = txt0.indexOf('<footer class="site-footer">');
+    if (foot >= 0) assert.ok(txt0.slice(foot).includes('<a href="/tip/">Tip jar</a>'), f + " footer tip link");
+    const txt = foot >= 0 ? txt0.slice(0, foot) : txt0;
     assert.ok(!/tip jar|tip page|donat/i.test(txt), f + " mentions tips");
     assert.ok(!/0x[0-9a-fA-F]{40}/.test(txt), f + " contains an EVM address");
     for (const m of txt.matchAll(/[1-9A-HJ-NP-Za-km-z]{32,44}/g)) assert.ok(ALLOWED.has(m[0]) || "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".includes(m[0]), f + " contains an unexpected address-like string: " + m[0]);
@@ -72,10 +76,11 @@ test("no tip jar, and no wallet address on the web page other than public progra
 
 test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, honest limits", () => {
   const html = read("index.html");
-  assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam\. It lists findings and flags only, with no verdict\./);
+  assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. Flags point to things worth a closer look\. No flags doesn&rsquo;t mean no risk, and a flag isn&rsquo;t a verdict\./);   // r4 CONTENT-AUDIT P1-12 (no "guarantee" on this page)
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /href="https:\/\/github\.com\/solwhalelabs"/);
-  assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/solwhale-watch-pay\/"[^>]*>SolWhale reports<\/a>/);
+  assert.match(html, /Want holders, liquidity and large-holder moves too\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/reports\/#token"[^>]*>Get a token report for 3 USDC<\/a>/);   // r4: one upsell
+  assert.strictEqual((html.match(/class="card funnel"/g) || []).length, 1, "one upsell");
   assert.strictEqual((html.match(/financial advice/gi) || []).length, 1, "NFA only in the site-wide footer");
   assert.match(html, /<footer class="site-footer">[\s\S]*Not financial advice\.[\s\S]*<\/footer>/);
   assert.match(html, /finalized/);
