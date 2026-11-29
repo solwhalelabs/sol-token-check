@@ -36,9 +36,12 @@
     var c = el("code", null, P.shortAddr(full)); c.title = full;
     var b = el("button", "linkish stc-copy", "Copy"); b.type = "button";
     b.setAttribute("aria-label", "Copy full address " + full);
+    // Safety r3 N2: if the clipboard is missing or refused, say so and show the full address to select by hand.
+    function failed() { c.textContent = full; c.className = "stc-addr-full"; b.textContent = "Couldn't copy. Select the address instead."; }
     b.addEventListener("click", function () {
       var n = window.navigator;
-      if (n && n.clipboard && n.clipboard.writeText) n.clipboard.writeText(full).then(function () { b.textContent = "Copied"; }, function () {});
+      if (n && n.clipboard && n.clipboard.writeText) n.clipboard.writeText(full).then(function () { b.textContent = "Copied"; }, failed);
+      else failed();
     });
     return [c, document.createTextNode(" "), b];
   }
@@ -49,6 +52,15 @@
     addrNodes(full).forEach(function (n) { td.appendChild(n); });
     if (after) td.appendChild(document.createTextNode(after));
     tr.appendChild(td); table.appendChild(tr);
+  }
+  // Safety r3 N1: text with addresses in it, each address short, with its title and a Copy button.
+  function withAddrs(tag, cls, text) {
+    var e = el(tag, cls);
+    P.splitAddrs(text).forEach(function (part) {
+      if (part.a) addrNodes(part.a).forEach(function (n) { e.appendChild(n); });
+      else e.appendChild(document.createTextNode(part.t));
+    });
+    return e;
   }
   function section(title) { out.appendChild(el("h2", null, title)); }
   function fail(msg) { out.textContent = ""; errBox.textContent = msg; errBox.hidden = false; }
@@ -104,9 +116,9 @@
       var card = el("div", "card flag " + f.severity);
       var h = el("div");
       h.appendChild(el("span", "sev " + f.severity, P.sevLabel(f.severity)));
-      h.appendChild(el("strong", null, P.shortAddrsIn(v.title)));
+      h.appendChild(withAddrs("strong", null, v.title));
       card.appendChild(h);
-      if (v.text) card.appendChild(el("p", null, P.shortAddrsIn(v.text)));
+      if (v.text) card.appendChild(withAddrs("p", null, v.text));
       out.appendChild(card);
     });
 

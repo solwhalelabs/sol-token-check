@@ -159,7 +159,14 @@
   var B58 = /\b[1-9A-HJ-NP-Za-km-z]{32,44}\b/g;
   function shortAddr(a) { a = String(a || ""); return a.length > 12 ? a.slice(0, 4) + "\u2026" + a.slice(-4) : a; }
   function shortAddrsIn(s) { return s == null ? s : String(s).replace(B58, shortAddr); }
-  return { shortAddr: shortAddr, shortAddrsIn: shortAddrsIn, webText: webText, pct: pct, groupNum: groupNum, ageRow: ageRow, ageNote: ageNote, humanAge: humanAge, checkStatuses: checkStatuses, plainReason: plainReason,
+  // Split text into plain parts and addresses, so the page can give each address a title and a Copy button.
+  function splitAddrs(s) {
+    var out = [], last = 0, m; s = String(s == null ? "" : s); B58.lastIndex = 0;
+    while ((m = B58.exec(s))) { if (m.index > last) out.push({ t: s.slice(last, m.index) }); out.push({ a: m[0] }); last = m.index + m[0].length; }
+    if (last < s.length) out.push({ t: s.slice(last) });
+    return out;
+  }
+  return { shortAddr: shortAddr, shortAddrsIn: shortAddrsIn, splitAddrs: splitAddrs, webText: webText, pct: pct, groupNum: groupNum, ageRow: ageRow, ageNote: ageNote, humanAge: humanAge, checkStatuses: checkStatuses, plainReason: plainReason,
     checkName: checkName, extName: extName, humanText: humanText, flagView: flagView, sevLabel: sevLabel, issuerNote: issuerNote, checkedAt: checkedAt,
     TOP_HOLDERS_UNAVAILABLE: TOP_HOLDERS_UNAVAILABLE };
 });

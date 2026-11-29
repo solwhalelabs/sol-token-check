@@ -15,7 +15,7 @@ function mk(tag) {
     appendChild(c) { this.children.push(c); return c; }, setAttribute(k, v) { this["@" + k] = String(v); }, addEventListener(e, f) { (this.listeners[e] = this.listeners[e] || []).push(f); },
     focus() { this.focused = true; }, getBoundingClientRect() { return { top: 900, height: 64 }; } };
 }
-function load(stc) {
+function load(stc, extra) {
   const ids = {}; ["out", "error", "status", "go", "rpc", "mint", "pool", "lpmint", "ex-usdc", "ex-ray"].forEach((i) => { ids[i] = mk(i === "out" ? "div" : "input"); ids[i].id = i; });
   const all = []; const find = (n, id) => (n.id === id ? n : n.children.map((c) => find(c, id)).find(Boolean));
   const scrolls = [];
@@ -23,6 +23,7 @@ function load(stc) {
     createTextNode: (t) => ({ textContent: String(t), children: [] }), querySelector: () => ({ getBoundingClientRect: () => ({ height: 64 }) }) };
   const window = { STC: stc, STCUtil: require(path.join(DOCS, "stc-util.js")), STCPresent: require(path.join(DOCS, "present.js")), pageYOffset: 0,
     scrollTo: (o) => scrolls.push(o), matchMedia: () => ({ matches: false }) };
+  Object.assign(window, extra || {});
   const ctx = { window, document, location: { search: "" }, URLSearchParams, Date, Promise, setTimeout };
   vm.runInNewContext(fs.readFileSync(path.join(DOCS, "app.js"), "utf8"), ctx);
   return { ids, scrolls, find };
@@ -111,5 +112,47 @@ test("audit-10 r2: full addresses are shortened to first4…last4, with the full
   assert.strictEqual(mintAuth.textContent, "BJE5\u20265ruG");
   const btns = []; (function walk(n) { if (n.tagName === "BUTTON") btns.push(n); (n.children || []).forEach(walk); })(ids.out);
   assert.ok(btns.some((b) => b["@aria-label"] === "Copy full address BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG" && b.textContent === "Copy"));
+});
+
+function walkAll(n, tag, acc) { acc = acc || []; if (n.tagName === tag) acc.push(n); (n.children || []).forEach((c) => walkAll(c, tag, acc)); return acc; }
+
+test("Safety r3 N1: finding-card addresses are short, with a title and a Copy button", async () => {
+  const calls = [], { ids } = load(fakeStc(ex("usdc"), calls));
+  ids.mint.value = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  ids.go.listeners.click[0](); await tick(); await tick();
+  const cards = walkAll(ids.out, "DIV").filter((d) => /\bflag\b/.test(d.className));
+  const mintCard = cards.find((c) => c.textContent.includes("Mint authority"));
+  assert.ok(mintCard, "mint authority card");
+  const code = walkAll(mintCard, "CODE")[0];
+  assert.strictEqual(code.title, "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG");
+  assert.strictEqual(code.textContent, "BJE5\u20265ruG");
+  const btn = walkAll(mintCard, "BUTTON")[0];
+  assert.strictEqual(btn.textContent, "Copy");
+  assert.ok(!mintCard.textContent.includes("BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG"));
+});
+
+test("Safety r3 N2: Copy says so when the clipboard is missing, and shows the full address", async () => {
+  const calls = [], { ids } = load(fakeStc(ex("usdc"), calls));
+  ids.mint.value = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  ids.go.listeners.click[0](); await tick(); await tick();
+  const btn = walkAll(ids.out, "BUTTON").find((b) => b["@aria-label"] === "Copy full address BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG");
+  btn.listeners.click[0]();
+  assert.strictEqual(btn.textContent, "Couldn't copy. Select the address instead.");
+  const code = walkAll(ids.out, "CODE").find((c) => c.title === "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG" && c.className === "stc-addr-full");
+  assert.ok(code && code.textContent === "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG");
+});
+
+test("Safety r3 N2: Copy writes the full value and says Copied, or reports a refused clipboard", async () => {
+  for (const ok of [true, false]) {
+    const written = [];
+    const navigator = { clipboard: { writeText: (v) => { written.push(v); return ok ? Promise.resolve() : Promise.reject(new Error("denied")); } } };
+    const calls = [], { ids } = load(fakeStc(ex("usdc"), calls), { navigator });
+    ids.mint.value = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+    ids.go.listeners.click[0](); await tick(); await tick();
+    const btn = walkAll(ids.out, "BUTTON").find((b) => b["@aria-label"] === "Copy full address 7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar");
+    btn.listeners.click[0](); await tick(); await tick();
+    assert.deepStrictEqual(written, ["7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar"]);
+    assert.strictEqual(btn.textContent, ok ? "Copied" : "Couldn't copy. Select the address instead.");
+  }
 });
 

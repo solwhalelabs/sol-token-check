@@ -116,3 +116,15 @@ test("audit-10: Top holders go through the read-only proxy only with the default
   const adv = html.slice(html.indexOf('<details class="advanced">'), html.indexOf("</details>", html.indexOf('<details class="advanced">')));
   assert.ok(adv.includes("Top holders list comes through our server (api.solwhalelabs.com)"));
 });
+
+test("Safety r3 F3: a visible Where lookups go link sits right below the token input and Check button", () => {
+  const html = require("fs").readFileSync(require("path").join(__dirname, "..", "..", "docs", "index.html"), "utf8");
+  const go = html.indexOf('id="go"'), link = html.indexOf('<p class="muted small" id="lookups-link">Read-only. Nothing is stored. <a class="tap" href="/privacy/#lookups">Where lookups go</a></p>');
+  const adv = html.indexOf('<details class="advanced">'), mint = html.indexOf('id="mint"');
+  assert.ok(mint > 0 && go > mint && link > go && link < adv, "link after #mint and #go, before the Advanced details");
+  const between = html.slice(go, link);
+  assert.ok(!/<details/.test(between), "not inside a details");
+  // Root-relative, so on solwhalelabs.com/sol-token-check/ it resolves to the hub's /privacy/#lookups.
+  assert.ok(!/href="privacy|href="\.\.\/privacy/.test(html));
+});
+

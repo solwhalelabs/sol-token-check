@@ -106,3 +106,9 @@ test("audit-10 r2: shortAddr and shortAddrsIn", () => {
   assert.strictEqual(P.shortAddrsIn("Token-2022 transfer fee of 0 bps."), "Token-2022 transfer fee of 0 bps.");
 });
 
+test("Safety r3: splitAddrs keeps text and addresses in order", () => {
+  assert.deepStrictEqual(P.splitAddrs("The update authority 2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9 can change it."),
+    [{ t: "The update authority " }, { a: "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9" }, { t: " can change it." }]);
+  assert.deepStrictEqual(P.splitAddrs("No address here."), [{ t: "No address here." }]);
+});
+
