@@ -114,17 +114,14 @@
           <label for="rpc">Custom RPC (optional)</label>
           <input id="rpc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300">
           <p class="muted small">By default, lookups go from your browser to PublicNode's Solana RPC, and the Top holders list comes through our server (api.solwhalelabs.com), which asks a Solana RPC provider and doesn't store the address. If you enter your own RPC URL, every lookup, Top holders included, goes from your browser to that URL. It isn't stored, and only its host name is shown in results. Whoever runs an RPC node can see the address you look up and your IP address.</p>
-          <label for="pool">Raydium pool address (optional, checks if LP tokens are burned)</label>
-          <input id="pool" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
-          <label for="lpmint">or LP token mint address (optional, checks if LP tokens are burned)</label>
-          <input id="lpmint" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+          <p class="muted small" id="pool-hint">Raydium pool address or LP token mint (optional): checks whether LP tokens are burned.</p>
+          <label for="pool">Raydium pool address</label>
+          <input id="pool" type="text" aria-describedby="pool-hint" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+          <label for="lpmint">or LP token mint</label>
+          <input id="lpmint" type="text" aria-describedby="pool-hint" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
           <p class="muted small">Without one of these, LP burn is reported as &ldquo;unknown&rdquo;. The tool never guesses where a token's liquidity is. Other pool types are not read.</p>
         </details>
       </section>
-      <details class="note">
-        <summary>What a flag means</summary>
-        <p>This tool reports facts read from on-chain data at one moment in time. Flags point to things worth a closer look. No flags doesn&rsquo;t mean no risk, and a flag isn&rsquo;t a verdict.</p>
-      </details>
     </div>
   </section>
 
@@ -135,7 +132,7 @@
     <section aria-labelledby="scope-h">
       <h2 id="scope-h">Scope</h2>
       <ul>
-        <li>Facts read from the chain at one moment, with no verdict on the token.</li>
+        <li>Facts read from the chain at one moment. Flags point to things worth a closer look. No flags doesn&rsquo;t mean no risk, and a flag isn&rsquo;t a verdict.</li>
         <li>Not covered: creator wallet share, sell tests, liquidity depth, LP locks, socials and launch history.</li>
         <li>A check that can't run is shown as <strong>not checked</strong>, never shown as &ldquo;no flag&rdquo;.</li>
       </ul>
@@ -163,7 +160,7 @@
         </ul>
       </details>
     </section>
-    <section class="card funnel"><p><strong>Want holders, liquidity and large-holder moves too?</strong> <a href="https://solwhalelabs.com/reports/#token" rel="noopener noreferrer">Get a token report for 3 USDC</a> &middot; <a href="#mint">Check another token</a></p></section>
+    <section class="card funnel"><p><strong>Want liquidity, recent large-holder moves and a written copy you can keep?</strong> <a href="https://solwhalelabs.com/reports/#token" rel="noopener noreferrer">Get a token report for 3 USDC</a> &middot; <a href="#mint">Check another token</a></p></section>
   </div>
 </main>
 <!-- swl:footer:start -->
