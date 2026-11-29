@@ -35,15 +35,49 @@
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-logo-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-logo-h)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
-      <ul>
-        <li><a class="nav-link" href="/tools/">Tools</a></li>
-        <li><a class="nav-link" href="/reports/">Reports</a></li>
-        <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
-        <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
-        <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
-        <!-- "Learn" (/learn/) replaces Guides here once the Learn hub is live. -->
-        <li><a class="nav-link" href="/guides/">Guides</a></li>
-        <li><a class="nav-link" href="/about/">About</a></li>
+      <ul class="nav-groups">
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-products" id="nav-products-btn">Products</button>
+          <ul class="nav-panel" id="nav-products" aria-labelledby="nav-products-btn">
+            <li><a class="nav-link" href="/reports/">SolWhale Token Report</a></li>
+            <li><a class="nav-link" href="/reports/">Wallet report</a></li>
+            <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
+            <li><a class="nav-link" href="/services/">Prices</a></li>
+          </ul>
+        </li>
+        <li class="nav-group nav-group-tools">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-tools" id="nav-tools-btn">Tools</button>
+          <ul class="nav-panel" id="nav-tools" aria-labelledby="nav-tools-btn">
+            <li><a class="nav-link" href="/sol-token-check/">Token Check</a></li>
+            <li><a class="nav-link" href="/terminal/">SolWhale Terminal</a></li>
+            <li><a class="nav-link" href="/post-checker/">Crypto post checker</a></li>
+            <li><a class="nav-link" href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
+            <li><a class="nav-link" href="/contract-check/registry/">Contract Check registry</a></li>
+            <li><a class="nav-link" href="/autocall/">AutoCall demo (devnet)</a></li>
+            <li><a class="nav-link" href="/tools/">All tools</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-learn" id="nav-learn-btn">Learn</button>
+          <ul class="nav-panel" id="nav-learn" aria-labelledby="nav-learn-btn">
+            <li><a class="nav-link" href="/learn/">Learn hub</a></li>
+            <li><a class="nav-link" href="/ecosystem/">Solana ecosystem</a></li>
+            <li><a class="nav-link" href="/sources/">Data sources</a></li>
+            <li><a class="nav-link" href="/solwhale-watch-pay/samples/">Sample reports</a></li>
+            <li><a class="nav-link" href="/contract-check/sample-report/">Sample contract review</a></li>
+          </ul>
+        </li>
+        <li class="nav-group">
+          <button class="nav-group-btn" type="button" aria-expanded="false" aria-controls="nav-company" id="nav-company-btn">Company</button>
+          <ul class="nav-panel" id="nav-company" aria-labelledby="nav-company-btn">
+            <li><a class="nav-link" href="/about/">About</a></li>
+            <li><a class="nav-link" href="/how-we-built-it/">How we built it</a></li>
+            <li><a class="nav-link" href="/roadmap/">Roadmap</a></li>
+            <li><a class="nav-link" href="/contact/">Contact</a></li>
+            <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
+            <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
+          </ul>
+        </li>
       </ul>
       <a class="btn btn-light nav-sheet-cta" href="/solwhale-watch-pay/">Get a report</a>
     </nav>
@@ -93,7 +127,7 @@
     <div id="out" aria-live="polite"></div>
 
     <section class="card funnel">
-      <p><strong>Want a full token or wallet report?</strong> <a href="https://solwhalelabs.com/solwhale-watch-pay/" rel="noopener noreferrer">SolWhale Watch reports</a> &middot; <a href="https://solwhalelabs.com/solwhale-watch-pay/samples/" rel="noopener noreferrer">see sample reports</a></p>
+      <p><strong>Want a full token or wallet report?</strong> <a href="https://solwhalelabs.com/solwhale-watch-pay/" rel="noopener noreferrer">SolWhale reports</a> &middot; <a href="https://solwhalelabs.com/solwhale-watch-pay/samples/" rel="noopener noreferrer">see sample reports</a></p>
       <p class="muted small">An optional paid report from SolWhale Labs. Token Check works without it.</p>
     </section>
 
@@ -103,7 +137,7 @@
         <tr><th>Mint and freeze authority</th><td><code>MINT_AUTHORITY_LIVE</code>, <code>FREEZE_AUTHORITY_LIVE</code> (high). Present means someone can create new tokens or freeze holder accounts. A regulated stablecoin will normally raise both: read that as &ldquo;who controls it?&rdquo;, not as proof of a problem.</td></tr>
         <tr><th>Token-2022 extensions</th><td>Transfer fee, transfer hook, permanent delegate, non-transferable, default-frozen accounts (high); mint close authority, pausable, metadata pointer authority (warn). The jsonParsed view is cross-checked against the raw account bytes. An extension this tool does not interpret is listed as <strong>not checked</strong>, never as clear.</td></tr>
         <tr><th>Metadata</th><td>Whether the Metaplex (or Token-2022 embedded) metadata can still be changed. The metadata URI is recorded, never fetched.</td></tr>
-        <tr><th>Holder concentration</th><td>Top-10 wallets above 30% or the largest wallet above 10% of supply (high), over the 20 largest token accounts only, so shares are lower bounds. &ldquo;Program-controlled&rdquo; owners (pools, vaults, multisigs) are separated from wallets but cannot always be told apart.</td></tr>
+        <tr><th>Top holders</th><td>Top-10 wallets above 30% or the largest wallet above 10% of supply (high), over the 20 largest token accounts only, so shares are lower bounds. &ldquo;Program-controlled&rdquo; owners (pools, vaults, multisigs) are separated from wallets but cannot always be told apart.</td></tr>
         <tr><th>LP burn</th><td>Only if you give a Raydium AMM v4 pool or an LP mint: how much of the LP supply sits at a burn address. Never reported as &ldquo;locked&rdquo;.</td></tr>
         <tr><th>Age</th><td>Time since the oldest transaction signature the RPC returned. Nodes can prune history, so a token can look newer than it is; a capped scan is shown as a lower bound or as not determined.</td></tr>
       </table>
@@ -125,6 +159,7 @@
         <li>Open source (MIT): <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">github.com/solwhalelabs/sol-token-check</a>. The same checks are available as a Python command-line tool.</li>
       </ul>
     </section>
+    <section class="card funnel"><p><strong>Want the full picture?</strong> <a href="https://solwhalelabs.com/solwhale-watch-pay/#how-to-pay" rel="noopener noreferrer">Order a SolWhale Token Report (3 USDC)</a> &middot; <a href="#mint">Check another token</a></p></section>
   </div>
 </main>
 <!-- swl:footer:start -->
@@ -149,12 +184,17 @@
         <li><a href="/sol-token-check/">Token Check</a></li>
         <li><a href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
         <li><a href="/contract-check/registry/">Contract Check registry</a></li>
+        <li><a href="/post-checker/">Crypto post checker</a></li>
+        <li><a href="/terminal/">SolWhale Terminal</a></li>
+        <li><a href="/autocall/">AutoCall (devnet demo)</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h2>Resources</h2>
       <ul>
-        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/learn/">Learn</a></li>
+        <li><a href="/ecosystem/">Solana ecosystem</a></li>
+        <li><a href="/sources/">Data sources</a></li>
         <li><a href="/solwhale-watch-pay/samples/">Sample reports</a></li>
         <li><a href="/contract-check/sample-report/">Sample contract review</a></li>
       </ul>
@@ -163,6 +203,8 @@
       <h2>Company</h2>
       <ul>
         <li><a href="/about/">About</a></li>
+        <li><a href="/how-we-built-it/">How we built it</a></li>
+        <li><a href="/roadmap/">Roadmap</a></li>
         <li><a href="/contact/">Contact</a></li>
       </ul>
       <p class="footer-note">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
@@ -185,7 +227,6 @@
   </div>
   <div class="wrap footer-bottom">
     <p>Solana on-chain data, read via Solana RPC.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
-    <p class="footer-icons"><a href="https://x.com/sks1578" rel="noopener noreferrer" aria-label="SolWhale Labs on X"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4.2l4.1 5.6L17.2 4H20l-6.4 7.3L20.5 20h-4.2l-4.5-6-5.2 6H4l6.6-7.6z"/></svg></a><a href="https://github.com/solwhalelabs" rel="noopener noreferrer" aria-label="SolWhale Labs on GitHub"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.4a3 3 0 00-.8-2.3c2.7-.3 5.6-1.3 5.6-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.6 2.6 5.6 2.9 5.6 2.9a4.3 4.3 0 00-.1 3.2 4.6 4.6 0 00-1.3 3.2c0 4.6 2.9 5.7 5.6 6a3 3 0 00-.8 2.3V21"/></svg></a></p>
   </div>
   <div class="footer-art" aria-hidden="true"></div>
 </footer>

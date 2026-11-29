@@ -74,7 +74,7 @@ test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, 
   assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam\. It lists findings and flags only, with no verdict\./);
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /href="https:\/\/github\.com\/solwhalelabs"/);
-  assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/solwhale-watch-pay\/"[^>]*>SolWhale Watch reports<\/a>/);
+  assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/solwhale-watch-pay\/"[^>]*>SolWhale reports<\/a>/);
   assert.strictEqual((html.match(/financial advice/gi) || []).length, 1, "NFA only in the site-wide footer");
   assert.match(html, /<footer class="site-footer">[\s\S]*Not financial advice\.[\s\S]*<\/footer>/);
   assert.match(html, /finalized/);
@@ -85,4 +85,15 @@ test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, 
 test("every external link opens safely", () => {
   const html = read("index.html");
   for (const m of html.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/, m[1]);
+});
+
+test("R1: the page says Top holders and ends with a next step", () => {
+  const fs = require("fs"), path = require("path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "..", "docs", "index.html"), "utf8");
+  assert.ok(html.includes("<tr><th>Top holders</th>"));
+  assert.ok(!html.includes("<th>Holder concentration</th>"));
+  assert.ok(!/SolWhale Watch report/.test(html));
+  const end = html.lastIndexOf('<section class="card funnel">');
+  assert.ok(end > html.indexOf("<h2>How it works</h2>"), "end CTA after How it works");
+  assert.ok(html.slice(end).includes('href="#mint">Check another token</a>'));
 });
