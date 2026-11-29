@@ -155,4 +155,8 @@
   $("mint").addEventListener("keydown", function (ev) { if (ev.key === "Enter") run(); });
   $("ex-usdc").addEventListener("click", function () { $("mint").value = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"; });
   $("ex-ray").addEventListener("click", function () { $("mint").value = "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"; });
+
+  // Links such as /sol-token-check/?mint=<address> (the paste box on the home page) fill in the address and run the check.
+  var linked = new URLSearchParams(location.search).get("mint");
+  if (linked && U.isPubkey(linked.trim())) { $("mint").value = linked.trim(); run(); }
 })();

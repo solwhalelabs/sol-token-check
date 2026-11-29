@@ -2,47 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4cv3lTOkdLDnXeWNJLe+d5gh7Ktd3XLDPM6QyykVjIc='; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A free Solana token checker. Paste a token address to see facts and warning flags from on-chain data. No wallet needed.">
-<title>Solana token checker: Token Check | SolWhale Labs</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src https: http://localhost:* http://127.0.0.1:*; frame-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Token Check: check any Solana token | SolWhale Labs</title>
+<meta name="description" content="Check any Solana token in seconds: mint and freeze authority, Token-2022 extensions, holder concentration and age, read from on-chain data in your browser.">
 <link rel="canonical" href="https://solwhalelabs.com/sol-token-check/">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SolWhale Labs">
-<meta property="og:title" content="Solana token checker: Token Check | SolWhale Labs">
-<meta property="og:description" content="A free Solana token checker. Paste a token address to see facts and warning flags from on-chain data. No wallet needed.">
+<meta property="og:title" content="Token Check: check any Solana token | SolWhale Labs">
+<meta property="og:description" content="Check any Solana token in seconds: mint and freeze authority, Token-2022 extensions, holder concentration and age, read from on-chain data in your browser.">
 <meta property="og:url" content="https://solwhalelabs.com/sol-token-check/">
-<meta property="og:image" content="https://solwhalelabs.com/sol-token-check/assets/og.jpg">
+<meta property="og:image" content="https://solwhalelabs.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Solana token checker: Token Check | SolWhale Labs">
-<meta name="twitter:description" content="A free Solana token checker. Paste a token address to see facts and warning flags from on-chain data. No wallet needed.">
-<meta name="twitter:image" content="https://solwhalelabs.com/sol-token-check/assets/og.jpg">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="swl.css">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@context":"https://schema.org","@type":"Organization","name":"SolWhale Labs","url":"https://solwhalelabs.com/","logo":"https://solwhalelabs.com/favicon.png","email":"support@solwhalelabs.com","sameAs":["https://github.com/solwhalelabs","https://x.com/sks1578"]},{"@type":"SoftwareApplication","name":"Token Check","applicationCategory":"FinanceApplication","operatingSystem":"Web","url":"https://solwhalelabs.com/sol-token-check/","description":"A free Solana token checker. Paste a token address to see facts and warning flags from on-chain data. No wallet needed.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"SolWhale Labs","url":"https://solwhalelabs.com/"}}]}</script>
+<meta name="twitter:title" content="Token Check: check any Solana token | SolWhale Labs">
+<meta name="twitter:description" content="Check any Solana token in seconds: mint and freeze authority, Token-2022 extensions, holder concentration and age, read from on-chain data in your browser.">
+<meta name="twitter:image" content="https://solwhalelabs.com/og.png">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://solwhalelabs.com/#org","name":"SolWhale Labs","url":"https://solwhalelabs.com/","logo":"https://solwhalelabs.com/favicon.png","email":"support@solwhalelabs.com","sameAs":["https://github.com/solwhalelabs","https://x.com/sks1578"]},{"@type":"SoftwareApplication","name":"Token Check","applicationCategory":"FinanceApplication","operatingSystem":"Web","url":"https://solwhalelabs.com/sol-token-check/","description":"A free Solana token checker. Paste a token address to see facts and warning flags from on-chain data. No wallet needed.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"SolWhale Labs","url":"https://solwhalelabs.com/"}}]}</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g1)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
-      <nav class="nav" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/#tools">Tools</a>
-        <a href="/#projects">Projects</a>
-      </nav>
-    </div>
-  </header>
-
+<a class="skip" href="#main">Skip to content</a>
+<!-- swl:header:start -->
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-logo-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-logo-h)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a class="nav-link" href="/tools/">Tools</a></li>
+        <li><a class="nav-link" href="/reports/">Reports</a></li>
+        <li><a class="nav-link" href="/contract-check/">Contract Check</a></li>
+        <!-- Security Reviews stays hidden until there is a real finding. To show it, delete the word "hidden" on the next line. -->
+        <li hidden><a class="nav-link" href="/security-reviews/">Security Reviews</a></li>
+        <!-- "Learn" (/learn/) replaces Guides here once the Learn hub is live. -->
+        <li><a class="nav-link" href="/guides/">Guides</a></li>
+        <li><a class="nav-link" href="/about/">About</a></li>
+      </ul>
+      <a class="btn btn-light nav-sheet-cta" href="/solwhale-watch-pay/">Get a report</a>
+    </nav>
+    <div id="swl-wallet" class="hdr-wallet"></div>
+    <a class="btn btn-light nav-cta" href="/solwhale-watch-pay/">Get a report</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><svg class="ico i-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="ico i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</header>
+<script src="/assets/nav.js"></script>
+<script src="/assets/wallet.js" defer></script>
+<!-- swl:header:end -->
 <main id="main">
-  <section class="hero tool-hero wrap" aria-labelledby="hero-title">
-    <div>
-      <h1 id="hero-title">Token Check</h1>
-      <p class="lead">A free Solana token checker. Paste a token address to see facts and warning flags from on-chain data. No wallet needed.</p>
+  <section class="page-hero stc-hero" aria-labelledby="hero-title">
+    <div class="wrap stc-app">
+      <span class="kicker">Token Check</span>
+      <h1 id="hero-title">Check any Solana token in seconds</h1>
+      <p class="lead">Paste a token address to see facts and warning flags read from on-chain data. No sign-up and no wallet needed.</p>
       <section class="card" aria-labelledby="check-h">
         <h2 id="check-h" class="sr-only">Check a token</h2>
         <div class="field">
@@ -69,17 +87,14 @@
         <p>This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.</p>
       </details>
     </div>
-    <div class="tool-hero-art">
-      <img src="assets/token-check.webp" width="1200" height="750" alt="Illustration: the green whale looking through a magnifier at a coin.">
-    </div>
   </section>
 
-  <div class="wrap">
+  <div class="wrap stc-app stc-body">
     <div id="out" aria-live="polite"></div>
 
     <section class="card funnel">
       <p><strong>Want a full token or wallet report?</strong> <a href="https://solwhalelabs.com/solwhale-watch-pay/" rel="noopener noreferrer">SolWhale Watch reports</a> &middot; <a href="https://solwhalelabs.com/solwhale-watch-pay/samples/" rel="noopener noreferrer">see sample reports</a></p>
-      <p class="muted small">Optional paid service from the same team. This free checker does not need it.</p>
+      <p class="muted small">Optional paid service from the same team. Token Check does not need it.</p>
     </section>
 
     <section aria-labelledby="what-h">
@@ -106,34 +121,75 @@
       <ul>
         <li>Facts are read at <code>finalized</code> commitment, at one moment in time, from one RPC node. Different nodes can disagree.</li>
         <li>Only four read-only RPC methods are used: <code>getAccountInfo</code>, <code>getMultipleAccounts</code>, <code>getTokenLargestAccounts</code> and <code>getSignaturesForAddress</code>.</li>
-        <li>There is no wallet connection, no signing, no transaction, no account, no analytics, no cookies and no third-party scripts. Apart from loading this page from GitHub Pages (which sees your IP address, like any web host), the only network requests are the RPC calls above, made from your browser to the RPC URL.</li>
+        <li>Token Check never connects to a wallet: there is no signing, no transaction, no account, no analytics, no cookies and no third-party scripts. Apart from loading this page from GitHub Pages (which sees your IP address, like any web host), the only network requests are the RPC calls above, made from your browser to the RPC URL.</li>
         <li>Open source (MIT): <a href="https://github.com/solwhalelabs/sol-token-check" rel="noopener noreferrer">github.com/solwhalelabs/sol-token-check</a>. The same checks are available as a Python command-line tool.</li>
       </ul>
     </section>
   </div>
 </main>
-  <footer class="site-footer site-footer-simple">
-    <div class="wrap">
-      <div class="footer-simple">
-        <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g2)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
-        <nav class="footer-links" aria-label="Footer">
-          <a href="/solwhale-watch/">SolWhale Watch scanner</a>
-          <a href="/sol-token-check/">Token Check</a>
-          <a href="/autocall/">AutoCall</a>
-          <a href="/solwhale-watch-pay/">SolWhale Watch reports</a>
-          <a href="/#projects">Projects</a>
-          <a href="/#about">About</a>
-          <a href="https://github.com/solwhalelabs" rel="noopener noreferrer">GitHub</a>
-        </nav>
-        <p class="footer-contact">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
-      </div>
-      <div class="footer-bottom">
-        <p>Made by <a href="https://github.com/solwhalelabs" rel="noopener noreferrer">SolWhale Labs</a>. MIT licensed.</p>
-        <p class="nfa">Not financial advice.</p>
-      </div>
+<!-- swl:footer:start -->
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <a class="brand" href="/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-logo-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-logo-f)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+    <p>Token reports, wallet reports and smart contract reviews for Solana, paid in USDC. SolWhale Labs has no token.</p>
+  </div>
+  <div class="wrap footer-grid">
+    <div class="footer-col">
+      <h2>Products</h2>
+      <ul>
+        <li><a href="/reports/">SolWhale Token Report</a></li>
+        <li><a href="/reports/">Wallet report</a></li>
+        <li><a href="/contract-check/">Contract Check</a></li>
+        <li><a href="/services/">Prices</a></li>
+      </ul>
     </div>
-  </footer>
-
+    <div class="footer-col">
+      <h2>Tools</h2>
+      <ul>
+        <li><a href="/sol-token-check/">Token Check</a></li>
+        <li><a href="https://github.com/solwhalelabs/solwhale-watch" rel="noopener noreferrer">SolWhale Watch scanner</a></li>
+        <li><a href="/contract-check/registry/">Contract Check registry</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/guides/">Guides</a></li>
+        <li><a href="/solwhale-watch-pay/samples/">Sample reports</a></li>
+        <li><a href="/contract-check/sample-report/">Sample contract review</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <p class="footer-note">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
+    </div>
+    <div class="footer-col">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/refunds/">Refunds</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h2>Follow</h2>
+      <ul>
+        <li><a href="https://x.com/sks1578" rel="noopener noreferrer">SolWhale Labs on X</a></li>
+        <li><a href="https://github.com/solwhalelabs" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>Solana on-chain data, read via Solana RPC.<br>&copy; 2026 SolWhale Labs. Not financial advice.</p>
+    <p class="footer-icons"><a href="https://x.com/sks1578" rel="noopener noreferrer" aria-label="SolWhale Labs on X"><svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4.2l4.1 5.6L17.2 4H20l-6.4 7.3L20.5 20h-4.2l-4.5-6-5.2 6H4l6.6-7.6z"/></svg></a><a href="https://github.com/solwhalelabs" rel="noopener noreferrer" aria-label="SolWhale Labs on GitHub"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.4a3 3 0 00-.8-2.3c2.7-.3 5.6-1.3 5.6-6a4.6 4.6 0 00-1.3-3.2 4.3 4.3 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.6 2.6 5.6 2.9 5.6 2.9a4.3 4.3 0 00-.1 3.2 4.6 4.6 0 00-1.3 3.2c0 4.6 2.9 5.7 5.6 6a3 3 0 00-.8 2.3V21"/></svg></a></p>
+  </div>
+  <div class="footer-art" aria-hidden="true"></div>
+</footer>
+<!-- swl:footer:end -->
 <script src="stc-util.js"></script>
 <script src="stc.js"></script>
 <script src="present.js"></script>

@@ -7,7 +7,7 @@ const path = require("path");
 
 const DOCS = path.join(__dirname, "..", "..", "docs");
 const read = (f) => fs.readFileSync(path.join(DOCS, f), "utf8");
-const SERVED = ["index.html", "app.js", "present.js", "stc.js", "stc-util.js", "style.css", "swl.css"];
+const SERVED = ["index.html", "app.js", "present.js", "stc.js", "stc-util.js"];
 const all = SERVED.map((f) => [f, read(f)]);
 
 test("page has a strict CSP: own scripts/styles only, no forms, no frames, no objects", () => {
@@ -31,7 +31,8 @@ test("page has a strict CSP: own scripts/styles only, no forms, no frames, no ob
 test("only own scripts are loaded", () => {
   const html = read("index.html");
   const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepStrictEqual(srcs, ["stc-util.js", "stc.js", "present.js", "app.js"]);
+  // The shared site header loads two same-origin scripts: the menu (nav.js) and the header wallet button (wallet.js).
+  assert.deepStrictEqual(srcs, ["/assets/nav.js", "/assets/wallet.js", "stc-util.js", "stc.js", "present.js", "app.js"]);
 });
 
 test("no wallet, signing or transaction code and no storage or tracking APIs", () => {
@@ -71,10 +72,11 @@ test("no tip jar, and no wallet address on the web page other than public progra
 test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, honest limits", () => {
   const html = read("index.html");
   assert.match(html, /This tool reports facts read from on-chain data at one moment in time\. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam\. It is not an audit and gives no score or verdict\./);
-  assert.match(html, /Made by <a href="https:\/\/github\.com\/solwhalelabs"[^>]*>SolWhale Labs<\/a>/);
+  assert.match(html, /<footer class="site-footer">/);
+  assert.match(html, /href="https:\/\/github\.com\/solwhalelabs"/);
   assert.match(html, /Want a full token or wallet report\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/solwhale-watch-pay\/"[^>]*>SolWhale Watch reports<\/a>/);
   assert.strictEqual((html.match(/financial advice/gi) || []).length, 1, "NFA only in the site-wide footer");
-  assert.match(html, /<p class="nfa">Not financial advice\.<\/p>/);
+  assert.match(html, /<footer class="site-footer">[\s\S]*Not financial advice\.[\s\S]*<\/footer>/);
   assert.match(html, /finalized/);
   assert.match(html, /never shown as &ldquo;no flag&rdquo;/);
   assert.ok(!/guarantee|risk[- ]free|get rich|profit|moon|100x|hurry|limited time|act now|don't miss/i.test(html));
