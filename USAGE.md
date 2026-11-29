@@ -2,13 +2,13 @@
 
 This is the command-line walkthrough for **sol-token-check**: install, every option with sample output, exit codes, and troubleshooting.
 
-The flag table and what each check means live in the [README](../README.md). Thresholds are in [CRITERIA.md](CRITERIA.md). This page does not change those rules.
+The flag table and what each check means live in the [README](README.md). Thresholds are in [CRITERIA.md](docs/CRITERIA.md). This page does not change those rules.
 
 > **Not financial advice.** This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.
 
 The command is `sol-token-check` after `pip install .`, or `python3 -m sol_token_check` from a clone with no install. They are equivalent. The examples below use the module form so they work before an install.
 
-Saved reports under [`examples/`](../examples/) were recorded on 28 Nov 2026 from the default Solana RPC. Timestamps in those files are UTC (`…Z`). A live run against the same mint will differ: supply, signatures, and `generated_at` move, and an endpoint that allows `getTokenLargestAccounts` will also fill in holder and LP sections that were refused that day.
+Saved reports under [`examples/`](examples/) were recorded on 28 Nov 2026 from the default Solana RPC. Timestamps in those files are UTC (`…Z`). A live run against the same mint will differ: supply, signatures, and `generated_at` move, and an endpoint that allows `getTokenLargestAccounts` will also fill in holder and LP sections that were refused that day.
 
 ## Install
 
@@ -41,7 +41,7 @@ USD Coin (USDC) on mainnet, Markdown on stdout (the default):
 python3 -m sol_token_check EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 ```
 
-The saved sample ([`examples/usdc.md`](../examples/usdc.md)) starts like this. Issuer-controlled tokens such as USDC typically raise `high` flags for mint and freeze authority because those authorities are present — read that as "who controls it?", not as a verdict.
+The saved sample ([`examples/usdc.md`](examples/usdc.md)) starts like this. Issuer-controlled tokens such as USDC typically raise `high` flags for mint and freeze authority because those authorities are present — read that as "who controls it?", not as a verdict.
 
 ```markdown
 # Token check: `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`
@@ -72,7 +72,7 @@ Generated 2026-11-28T12:58:20Z from `https://api.mainnet-beta.solana.com` with s
 - **[info] Concentration could not be checked** (`CONCENTRATION_NOT_CHECKED`): this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). …
 ```
 
-The report then continues with Details (extensions, holders, metadata, LP, age) and a **Not checked** section, and it repeats the disclaimer at the bottom. A Token-2022 example, including uninterpreted extensions listed as "not checked", is in [`examples/pyusd.md`](../examples/pyusd.md).
+The report then continues with Details (extensions, holders, metadata, LP, age) and a **Not checked** section, and it repeats the disclaimer at the bottom. A Token-2022 example, including uninterpreted extensions listed as "not checked", is in [`examples/pyusd.md`](examples/pyusd.md).
 
 ## Commands and options
 
@@ -156,7 +156,7 @@ Print a single JSON object (`indent=2`) instead of Markdown. Schema id `sol-toke
 python3 -m sol_token_check EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v --json
 ```
 
-Top-level keys in the saved USDC sample ([`examples/usdc.json`](../examples/usdc.json)):
+Top-level keys in the saved USDC sample ([`examples/usdc.json`](examples/usdc.json)):
 
 ```json
 {
@@ -221,7 +221,7 @@ python3 -m sol_token_check So11111111111111111111111111111111111111112 \
   --raydium-pool 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2
 ```
 
-The saved sample ([`examples/sol-pool.md`](../examples/sol-pool.md)) recorded that real pool layout, but the Solana RPC still refused holder listing, so LP burn stayed `unknown`:
+The saved sample ([`examples/sol-pool.md`](examples/sol-pool.md)) recorded that real pool layout, but the Solana RPC still refused holder listing, so LP burn stayed `unknown`:
 
 ```markdown
 | LP burn | unknown |
@@ -294,7 +294,7 @@ The tool lists facts and flags only. It does not compute a score, a rating, or a
 
 What is *not* checked is listed in every report: creator or dev wallet share, honeypot or sell simulation, liquidity depth, socials, creator history, and bundled launches. The tool also does not identify lock programs or unlock dates, does not fetch off-chain metadata at the URI, does not read a transfer-hook program's code, and does not discover a token's pools on its own.
 
-See the [README flag table](../README.md#what-it-checks) and [CRITERIA.md](CRITERIA.md) for each flag id, threshold, and data source.
+See the [README flag table](README.md#what-it-checks) and [CRITERIA.md](docs/CRITERIA.md) for each flag id, threshold, and data source.
 
 ## Troubleshooting
 
@@ -320,7 +320,7 @@ See the [README flag table](../README.md#what-it-checks) and [CRITERIA.md](CRITE
 
 ## Static report viewer
 
-`site/index.html` renders a saved JSON report in a browser. It makes **no network requests** (a `Content-Security-Policy` of `connect-src 'none'` enforces that) and has no wallet connection. Open the file locally; use the file picker to view a report you saved with `--json`. A screenshot of the bundled USDC sample is in [`docs/demo-screenshot.png`](demo-screenshot.png).
+`site/index.html` renders a saved JSON report in a browser. It makes **no network requests** (a `Content-Security-Policy` of `connect-src 'none'` enforces that) and has no wallet connection. Open the file locally; use the file picker to view a report you saved with `--json`. A screenshot of the bundled USDC sample is in [`docs/demo-screenshot.png`](docs/demo-screenshot.png).
 
 ## Tests
 
@@ -332,4 +332,4 @@ python3 -m unittest discover -s tests -t .
 
 `scripts/record_example.py` is the only script that talks to an RPC. `scripts/regen_examples.py` rebuilds `examples/` from saved fixtures. `scripts/build_site.py` copies `examples/usdc.json` into the demo page and does not use the network.
 
-Holder and LP logic is tested against hand-built responses whose shape follows the Solana JSON-RPC documentation, not against a recorded live `getTokenLargestAccounts` response, because none could be recorded from the default Solana RPC endpoint. Treat those two checks as unverified against a live endpoint until you have run them on one that allows the method. See [`tests/fixtures/README.md`](../tests/fixtures/README.md).
+Holder and LP logic is tested against hand-built responses whose shape follows the Solana JSON-RPC documentation, not against a recorded live `getTokenLargestAccounts` response, because none could be recorded from the default Solana RPC endpoint. Treat those two checks as unverified against a live endpoint until you have run them on one that allows the method. See [`tests/fixtures/README.md`](tests/fixtures/README.md).

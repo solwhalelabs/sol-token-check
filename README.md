@@ -90,7 +90,7 @@ python3 -m pip install .
 sol-token-check --version
 ```
 
-A longer walkthrough — every option with sample output, exit codes, and troubleshooting — is in [`docs/USAGE.md`](docs/USAGE.md).
+A longer walkthrough — every option with sample output, exit codes, and troubleshooting — is in [`USAGE.md`](USAGE.md).
 
 ## Usage
 
@@ -112,7 +112,7 @@ python3 -m sol_token_check MINT --lp-mint LP_MINT_ADDRESS
 python3 -m sol_token_check MINT --json --out report.json --fail-on high
 ```
 
-Sample Markdown and JSON from the default keyless RPC node (holder listing was refused that day) are in [`examples/`](examples/) and are walked through in [`docs/USAGE.md`](docs/USAGE.md).
+Sample Markdown and JSON from the default keyless RPC node (holder listing was refused that day) are in [`examples/`](examples/) and are walked through in [`USAGE.md`](USAGE.md).
 
 | Option | Meaning |
 |---|---|
@@ -185,7 +185,7 @@ The common cases:
 - **`error: mint is not a valid Solana address` (exit 2):** the mint argument is not a valid pubkey. The tool rejects it before talking to an RPC.
 - **Exit code 1 with a report still written:** `--fail-on` matched. The report is written first; 1 means a flag of that severity or worse was raised, not that the run crashed.
 
-The full list of error strings, exit codes, and Token-2022 / age / LP cases is in [`docs/USAGE.md`](docs/USAGE.md#troubleshooting).
+The full list of error strings, exit codes, and Token-2022 / age / LP cases is in [`USAGE.md`](USAGE.md#troubleshooting).
 
 ## Testing
 
