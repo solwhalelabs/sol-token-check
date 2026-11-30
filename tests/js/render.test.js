@@ -16,7 +16,7 @@ function mk(tag) {
     focus() { this.focused = true; }, getBoundingClientRect() { return { top: 900, height: 64 }; } };
 }
 function load(stc, extra) {
-  const ids = {}; ["out", "error", "status", "go", "rpc", "mint", "pool", "lpmint", "ex-usdc", "ex-ray"].forEach((i) => { ids[i] = mk(i === "out" ? "div" : "input"); ids[i].id = i; });
+  const ids = {}; ["out", "error", "status", "go", "rpc", "mint", "pool", "lpmint", "ex-jup", "ex-ray"].forEach((i) => { ids[i] = mk(i === "out" ? "div" : "input"); ids[i].id = i; });
   const all = []; const find = (n, id) => (n.id === id ? n : n.children.map((c) => find(c, id)).find(Boolean));
   const scrolls = [];
   const document = { getElementById: (i) => ids[i] || find(ids.out, i) || null, createElement: (t) => { const n = mk(t); all.push(n); return n; },
@@ -45,6 +45,7 @@ test("USDC result reads plainly, scrolls into view and focuses its heading", asy
   assert.match(text, /Checked just now \(\d+ [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
   assert.ok(text.includes("Issued by Circle. Minting and freezing are normal for this kind of coin."));
   assert.ok(text.includes("Top holders are unavailable right now"));
+  assert.strictEqual(text.split("Top holders can't be listed for very large tokens like USDC.").length - 1, 1, "r7: one line, in the unavailable state");
   assert.ok(text.includes("Older than we could measure"));
   assert.ok(!/financial advice|HTTP \d|method limit|getTokenLargestAccounts|--rpc-url/i.test(text), "no banner, no raw errors");
   const tech = ids.out.children.find((c) => c.tagName === "DETAILS");
@@ -93,6 +94,7 @@ test("Top holders: no 'n/a' when wallets can't be told from pools; supply groupe
   assert.ok(visible.includes("Largest holder 0.02%, top 10 0.02% of supply"), visible);
   assert.ok(!/\bn\/a\b/.test(visible) && !visible.includes("wallets only"), visible);
   assert.ok(visible.includes("2,000,000,000 tokens"));
+  assert.ok(!visible.includes("can't be listed for very large tokens"), "r7: the large-token line shows only when Top holders is unavailable");
   assert.ok(tech.textContent.includes("Exact supply 2000000000 (6 decimals)."));
 });
 

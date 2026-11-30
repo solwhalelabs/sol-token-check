@@ -68,6 +68,7 @@
 
   // ---- plain labels (audit P1-6: no flag ids, method names or HTTP codes in what a visitor reads) ----
   var TOP_HOLDERS_UNAVAILABLE = "Top holders are unavailable right now";
+  var TOP_HOLDERS_LARGE = "Top holders can't be listed for very large tokens like USDC.";
   var CHECK_NAMES = { concentration: "Top holders", lp: "LP burn", age: "Age", metadata: "Metadata" };
   function checkName(c) { return CHECK_NAMES[c] || String(c).charAt(0).toUpperCase() + String(c).slice(1); }
   var EXT_NAMES = {
@@ -168,5 +169,5 @@
   }
   return { shortAddr: shortAddr, shortAddrsIn: shortAddrsIn, splitAddrs: splitAddrs, webText: webText, pct: pct, groupNum: groupNum, ageRow: ageRow, ageNote: ageNote, humanAge: humanAge, checkStatuses: checkStatuses, plainReason: plainReason,
     checkName: checkName, extName: extName, humanText: humanText, flagView: flagView, sevLabel: sevLabel, issuerNote: issuerNote, checkedAt: checkedAt,
-    TOP_HOLDERS_UNAVAILABLE: TOP_HOLDERS_UNAVAILABLE };
+    TOP_HOLDERS_UNAVAILABLE: TOP_HOLDERS_UNAVAILABLE, TOP_HOLDERS_LARGE: TOP_HOLDERS_LARGE };
 });

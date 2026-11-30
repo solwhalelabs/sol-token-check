@@ -70,6 +70,7 @@
     out.textContent = "";
     var pct = P.pct;
     var t = r.token, a = r.authorities, fc = r.flag_counts, c = r.concentration, md = r.metadata || {};
+    var holdersNote = false;
 
     var head = el("h2", "stc-result-h", (md.name || md.symbol) ? "Result: " + [md.name, md.symbol ? "(" + md.symbol + ")" : ""].filter(Boolean).join(" ") : "Result");
     head.id = "result-h"; head.tabIndex = -1;
@@ -97,6 +98,7 @@
       kv(s, "Top holders", P.humanText(c.note || "Not applicable."));
     } else {
       kv(s, "Top holders", P.TOP_HOLDERS_UNAVAILABLE, false, "nc");
+      holdersNote = true;
     }
     if ((md.status === "found" || md.status === "embedded") && md.is_mutable && md.update_authority) kvAddr(s, "Metadata", "Can still be changed by ", md.update_authority, "");
     else kv(s, "Metadata", (md.status === "found" || md.status === "embedded")
@@ -106,6 +108,8 @@
     kv(s, "LP burn", (!lps || lps === "unknown") ? "Not checked (add a pool under Advanced)" : (lps === "error" ? "Could not be checked" : P.humanText(lps)), false, (!lps || lps === "unknown" || lps === "error") ? "nc" : null);
     kv(s, "Age", P.ageRow(r.age));
     out.appendChild(s);
+    // r7 (CEO 04:13): only in the unavailable state. The holder-list provider refuses very large mints such as USDC.
+    if (holdersNote) out.appendChild(el("p", "muted small stc-holders-note", P.TOP_HOLDERS_LARGE));
 
     section("Findings");
     if (!r.flags.length) {
@@ -231,7 +235,7 @@
   $("mint").addEventListener("keydown", function (ev) { if (ev.key === "Enter") run(); });
   // A new address clears the old result and message, so an old result never sits under a new entry.
   $("mint").addEventListener("input", function () { if (running) return; clearResult(); errBox.hidden = true; statusEl.textContent = ""; });
-  $("ex-usdc").addEventListener("click", function () { if (running) return; $("mint").value = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"; clearResult(); errBox.hidden = true; });
+  $("ex-jup").addEventListener("click", function () { if (running) return; $("mint").value = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"; clearResult(); errBox.hidden = true; });
   $("ex-ray").addEventListener("click", function () { if (running) return; $("mint").value = "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"; clearResult(); errBox.hidden = true; });
 
   // Links such as /sol-token-check/?mint=<address> (the paste box on the home page) fill in the address and run the check.
