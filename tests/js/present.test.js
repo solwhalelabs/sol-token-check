@@ -55,8 +55,8 @@ test("audit-10: flags read in plain words; ids, HTTP codes and method names neve
   }
   const u = ex("usdc");
   const conc = u.flags.find((f) => f.id === "CONCENTRATION_NOT_CHECKED");
-  assert.deepStrictEqual(P.flagView(conc, u.age), { title: "Top holders are unavailable right now", text: "Try again in a minute." });
-  assert.strictEqual(P.plainReason("concentration", "HTTP 403 from RPC: Request blocked"), "Top holders are unavailable right now. Try again in a minute.");
+  assert.deepStrictEqual(P.flagView(conc, u.age), { title: "Top holders not included", text: "" });
+  assert.strictEqual(P.plainReason("concentration", "HTTP 403 from RPC: Request blocked"), "");
   assert.strictEqual(P.plainReason("metadata", "HTTP 503 from RPC"), "The network didn't answer this part. Try again in a minute.");
   assert.strictEqual(P.sevLabel("warn"), "Warning");
   assert.strictEqual(P.extName("confidentialTransferMint"), "Confidential transfers");

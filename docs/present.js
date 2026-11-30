@@ -67,7 +67,9 @@
   }
 
   // ---- plain labels (audit P1-6: no flag ids, method names or HTTP codes in what a visitor reads) ----
-  var TOP_HOLDERS_UNAVAILABLE = "Top holders are unavailable right now";
+  // r7 (CEO 04:22): when the holder list can't be read (proxy off, 503 or any other error) the page says so once,
+  // quietly, and never guesses a cause.
+  var TOP_HOLDERS_OFF = "Top holder lists aren't included in this check right now, so supply concentration wasn't assessed.";
   var CHECK_NAMES = { concentration: "Top holders", lp: "LP burn", age: "Age", metadata: "Metadata" };
   function checkName(c) { return CHECK_NAMES[c] || String(c).charAt(0).toUpperCase() + String(c).slice(1); }
   var EXT_NAMES = {
@@ -91,7 +93,7 @@
   var TECH_RE = /HTTP \d{3}|getTokenLargestAccounts|getSignaturesForAddress|getMultipleAccounts|getAccountInfo|\bRPC\b|method limit|endpoint|CORS|network error|timeout|unexpected .*response/i;
   // A check that could not run, in words a visitor can act on. Raw RPC errors stay out of the page.
   function plainReason(check, reason) {
-    if (check === "concentration") return TOP_HOLDERS_UNAVAILABLE + ". Try again in a minute.";
+    if (check === "concentration") return "";
     if (!reason || TECH_RE.test(String(reason))) return "The network didn't answer this part. Try again in a minute.";
     return humanText(reason);
   }
@@ -100,7 +102,7 @@
   /** Title and text of a flag as the page shows them; ids stay in the data, never in the page. */
   function flagView(f, age) {
     var id = f.id || "";
-    if (id === "CONCENTRATION_NOT_CHECKED") return { title: TOP_HOLDERS_UNAVAILABLE, text: "Try again in a minute." };
+    if (id === "CONCENTRATION_NOT_CHECKED") return { title: "Top holders not included", text: "" };
     if (/_NOT_CHECKED$/.test(id)) return { title: checkName(id.replace(/_NOT_CHECKED$/, "").toLowerCase()) + " could not be checked", text: plainReason(null, f.explanation) };
     if (id === "AGE_CAPPED") return { title: "Older than we could measure", text: ageNote(age || { capped: true }) || "" };
     if (id === "AGE_LOWER_BOUND") { var b = boundRow(age || {}); return { title: b.charAt(0).toUpperCase() + b.slice(1) + (b.indexOf("over") === 0 ? " old" : ""), text: ageNote(age) || humanText(f.explanation) }; }
@@ -140,7 +142,7 @@
     var c = r.concentration || {};
     if (c.status === "ok") rows.push({ check: "Top holders", state: "checked", detail: "The 20 largest holdings only, so real shares can be higher." });
     else if (c.status === "skipped") rows.push({ check: "Top holders", state: "n/a", detail: c.note });
-    else rows.push({ check: "Top holders", state: "not_checked", detail: plainReason("concentration", c.reason) });
+    else rows.push({ check: "Top holders", state: "not_checked", detail: "" });
     var lp = r.lp || {};
     if (lp.status === "error") rows.push({ check: "LP burn", state: "not_checked", detail: plainReason("lp", lp.reason) });
     else if (lp.status === "unknown") rows.push({ check: "LP burn", state: "not_checked", detail: "Add a pool address or LP token mint under Advanced to check it." });
@@ -168,5 +170,5 @@
   }
   return { shortAddr: shortAddr, shortAddrsIn: shortAddrsIn, splitAddrs: splitAddrs, webText: webText, pct: pct, groupNum: groupNum, ageRow: ageRow, ageNote: ageNote, humanAge: humanAge, checkStatuses: checkStatuses, plainReason: plainReason,
     checkName: checkName, extName: extName, humanText: humanText, flagView: flagView, sevLabel: sevLabel, issuerNote: issuerNote, checkedAt: checkedAt,
-    TOP_HOLDERS_UNAVAILABLE: TOP_HOLDERS_UNAVAILABLE };
+    TOP_HOLDERS_OFF: TOP_HOLDERS_OFF };
 });

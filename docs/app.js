@@ -70,6 +70,7 @@
     out.textContent = "";
     var pct = P.pct;
     var t = r.token, a = r.authorities, fc = r.flag_counts, c = r.concentration, md = r.metadata || {};
+    var holdersNote = false;
 
     var head = el("h2", "stc-result-h", (md.name || md.symbol) ? "Result: " + [md.name, md.symbol ? "(" + md.symbol + ")" : ""].filter(Boolean).join(" ") : "Result");
     head.id = "result-h"; head.tabIndex = -1;
@@ -80,8 +81,13 @@
     if (issuer) out.appendChild(el("p", "card stc-issuer", issuer));
 
     section("Summary");
+    var holdersOk = c && (c.status === "ok" || c.status === "skipped");
+    // r7: the holder-list note is said once under Summary, so its flag is not repeated as a finding card (the id stays in Technical details).
+    var shown = r.flags.filter(function (f) { return holdersOk || f.id !== "CONCENTRATION_NOT_CHECKED"; });
+    var nInfo = shown.filter(function (f) { return f.severity === "info"; }).length;
+    if (shown.length === r.flags.length) nInfo = fc.info;
     var s = el("table");
-    kv(s, "Findings", fc.high + " high, " + fc.warn + " warning" + (fc.warn === 1 ? "" : "s") + ", " + fc.info + " note" + (fc.info === 1 ? "" : "s"));
+    kv(s, "Findings", fc.high + " high, " + fc.warn + " warning" + (fc.warn === 1 ? "" : "s") + ", " + nInfo + " note" + (nInfo === 1 ? "" : "s"));
     kv(s, "Token program", t.program === "Token-2022" ? "Token-2022 (the newer token program, with optional extensions)" : "Original SPL token program");
     kv(s, "Supply", P.groupNum(t.supply_ui) + " tokens");
     if (a.mint_authority) kvAddr(s, "Mint authority", "Active: ", a.mint_authority, " can create new tokens");
@@ -96,7 +102,7 @@
     } else if (c && c.status === "skipped") {
       kv(s, "Top holders", P.humanText(c.note || "Not applicable."));
     } else {
-      kv(s, "Top holders", P.TOP_HOLDERS_UNAVAILABLE, false, "nc");
+      holdersNote = true;   // no Top holders row; one quiet line under the table instead
     }
     if ((md.status === "found" || md.status === "embedded") && md.is_mutable && md.update_authority) kvAddr(s, "Metadata", "Can still be changed by ", md.update_authority, "");
     else kv(s, "Metadata", (md.status === "found" || md.status === "embedded")
@@ -106,12 +112,13 @@
     kv(s, "LP burn", (!lps || lps === "unknown") ? "Not checked (add a pool under Advanced)" : (lps === "error" ? "Could not be checked" : P.humanText(lps)), false, (!lps || lps === "unknown" || lps === "error") ? "nc" : null);
     kv(s, "Age", P.ageRow(r.age));
     out.appendChild(s);
+    if (holdersNote) out.appendChild(el("p", "muted small stc-holders-note", P.TOP_HOLDERS_OFF));
 
     section("Findings");
-    if (!r.flags.length) {
+    if (!shown.length) {
       out.appendChild(el("p", null, "No findings from the checks that ran. That does not mean the token is without risk."));
     }
-    r.flags.forEach(function (f) {
+    shown.forEach(function (f) {
       var v = P.flagView(f, r.age);
       var card = el("div", "card flag " + f.severity);
       var h = el("div");
@@ -158,7 +165,9 @@
     section("What we checked");
     var ct = el("table");
     P.checkStatuses(r).forEach(function (row) {
-      var label = row.state === "checked" ? "Checked" : (row.state === "n/a" ? "Not applicable" : (row.state === "partial" ? "Partly checked" : "Not checked"));
+      // r7: a Top holders list that wasn't read gets its own label, with the same amber not-checked style as LP burn (Safety r7b F1).
+      var notIncluded = row.check === "Top holders" && row.state === "not_checked";
+      var label = row.state === "checked" ? "Checked" : (row.state === "n/a" ? "Not applicable" : (row.state === "partial" ? "Partly checked" : (notIncluded ? "Not included in this check" : "Not checked")));
       kv(ct, row.check, label + (row.detail ? ": " + row.detail : ""), false, (row.state === "not_checked" || row.state === "partial") ? "nc" : "ok");
     });
     out.appendChild(ct);
@@ -168,7 +177,7 @@
     var tech = el("details", "note stc-tech");
     tech.appendChild(el("summary", null, "Technical details"));
     tech.appendChild(el("p", "muted small", "Read at finalized commitment at " + r.generated_at + " from " + (r.rpc_host || "a Solana RPC node") +
-      (opts.holdersVia ? "; Top holders through " + opts.holdersVia : "") + ". Tool version " + r.tool_version + "." +
+      (opts.holdersVia && c && c.status === "ok" ? "; Top holders through " + opts.holdersVia : "") + ". Tool version " + r.tool_version + "." +
       (r.token && r.token.supply_ui != null ? " Exact supply " + r.token.supply_ui + " (" + r.token.decimals + " decimals)." : "")));
     var fl = el("ul");
     r.flags.forEach(function (f) { fl.appendChild(el("li", "muted small", f.id + " (" + f.severity + ")")); });

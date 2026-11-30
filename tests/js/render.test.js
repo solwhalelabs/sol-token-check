@@ -44,7 +44,9 @@ test("USDC result reads plainly, scrolls into view and focuses its heading", asy
   assert.match(text, /^Result: USD Coin \(USDC\)/);
   assert.match(text, /Checked just now \(\d+ [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
   assert.ok(text.includes("Issued by Circle. Minting and freezing are normal for this kind of coin."));
-  assert.ok(text.includes("Top holders are unavailable right now"));
+  // r7 (CEO 04:22): holders not read -> one quiet line, no 'unavailable', no cause guessed, no Top holders finding card.
+  assert.strictEqual(text.split("Top holder lists aren't included in this check right now, so supply concentration wasn't assessed.").length - 1, 1, "the line appears once");
+  assert.ok(!/unavailable|large token|try again/i.test(text.replace("Older than we could measure", "")), "no 'unavailable', no large-token claim, no retry nag");
   assert.ok(text.includes("Older than we could measure"));
   assert.ok(!/financial advice|HTTP \d|method limit|getTokenLargestAccounts|--rpc-url/i.test(text), "no banner, no raw errors");
   const tech = ids.out.children.find((c) => c.tagName === "DETAILS");
@@ -93,6 +95,7 @@ test("Top holders: no 'n/a' when wallets can't be told from pools; supply groupe
   assert.ok(visible.includes("Largest holder 0.02%, top 10 0.02% of supply"), visible);
   assert.ok(!/\bn\/a\b/.test(visible) && !visible.includes("wallets only"), visible);
   assert.ok(visible.includes("2,000,000,000 tokens"));
+  assert.ok(!visible.includes("aren't included in this check"), "r7: the holders line shows only when the list was not read");
   assert.ok(tech.textContent.includes("Exact supply 2000000000 (6 decimals)."));
 });
 
@@ -156,3 +159,47 @@ test("Safety r3 N2: Copy writes the full value and says Copied, or reports a ref
   }
 });
 
+
+// r7 (CEO 04:22): the holder list goes through our server, which may be switched off (503) or fail in any other way.
+// Whatever the error, the page reads the same: one quiet line, no 'unavailable', no guessed cause, findings count matches the cards.
+test("Top holders fallback reads the same for 503, 502, 504, 429 and a network error", async () => {
+  const real = require(path.join(DOCS, "stc.js"));
+  const RAY = "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R";
+  const mintAcct = { owner: real.C.TOKEN_PROGRAM, lamports: 1, data: { parsed: { type: "mint", info: { decimals: 6, supply: "555000000000000", isInitialized: true, mintAuthority: null, freezeAuthority: null } } } };
+  const resp = (status, body) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => null }, text: async () => JSON.stringify(body) });
+  const cases = [["503 proxy off", () => resp(503, { ok: false, error: "not_configured" })], ["502", () => resp(502, { ok: false, error: "upstream" })],
+    ["504", () => resp(504, { ok: false, error: "upstream" })], ["429", () => resp(429, { ok: false, error: "rate_limited" })], ["network error", () => { throw new TypeError("Failed to fetch"); }]];
+  for (const [name, holders] of cases) {
+    const fetchImpl = async (url, init) => {
+      const b = JSON.parse(init.body);
+      if (b.method === "getTokenLargestAccounts") return holders();
+      if (b.method === "getAccountInfo" && b.params[0] === RAY) return resp(200, { jsonrpc: "2.0", id: b.id, result: { value: mintAcct } });
+      if (b.method === "getAccountInfo") return resp(200, { jsonrpc: "2.0", id: b.id, result: { value: null } });
+      if (b.method === "getSignaturesForAddress") return resp(200, { jsonrpc: "2.0", id: b.id, result: [{ signature: "s", blockTime: 1600000000 }] });
+      return resp(200, { jsonrpc: "2.0", id: b.id, result: { value: [] } });
+    };
+    const rpc = new real.Rpc("https://rpc.example", { fetch: fetchImpl, sleep: () => Promise.resolve(), minIntervalMs: 0, retries: 0 });
+    const report = await real.checkToken(rpc, RAY, { rpcUrl: "https://rpc.example", now: new Date("2026-11-30T02:00:00Z") });
+    assert.strictEqual(report.concentration.status, "error", name);
+    const { ids } = load(fakeStc(report, []));
+    ids.mint.value = RAY; ids.go.listeners.click[0](); await tick(); await tick();
+    const tech = ids.out.children.find((c) => c.tagName === "DETAILS");
+    const visible = ids.out.children.filter((c) => c !== tech).map((c) => c.textContent).join(" ");
+    assert.strictEqual(visible.split("Top holder lists aren't included in this check right now, so supply concentration wasn't assessed.").length - 1, 1, name + ": one line");
+    assert.ok(!/unavailable|large token|too many|can't be listed|try again/i.test(visible), name + ": " + visible.slice(0, 400));
+    assert.ok(!/HTTP \d|50[234]|429|upstream|not_configured/.test(visible), name + ": no error codes");
+    assert.ok(!/Top holders through/.test(tech.textContent), name + ": no 'through our server' claim when nothing came back");
+    const cards = ids.out.children.filter((c) => /\bcard flag\b/.test(c.className)).length;
+    const m = visible.match(/Findings (\d+) high, (\d+) warnings?, (\d+) notes?/);
+    assert.ok(m, name + ": findings row");
+    assert.strictEqual(Number(m[1]) + Number(m[2]) + Number(m[3]), cards, name + ": findings count matches the cards shown");
+    // Safety r7b F1: the line says concentration wasn't assessed, and the What we checked row keeps the amber not-checked style, like LP burn.
+    assert.ok(visible.includes("so supply concentration wasn't assessed."), name + ": says concentration wasn't assessed");
+    const row = (label) => walkAll(ids.out, "TR").filter((tr) => tr.children[0] && tr.children[0].textContent === label).pop();   // last match = What we checked table
+    const th = row("Top holders"), lpRow = row("LP burn");
+    assert.ok(th && lpRow, name + ": both rows in What we checked");
+    assert.strictEqual(th.children[1].textContent.trim(), "Not included in this check", name + ": label stays");
+    assert.strictEqual(th.children[1].className, "nc", name + ": amber not-checked style");
+    assert.strictEqual(th.children[1].className, lpRow.children[1].className, name + ": same style as LP burn");
+  }
+});
