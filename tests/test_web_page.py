@@ -34,7 +34,11 @@ class WebPage(unittest.TestCase):
         app, present = read("app.js"), read("present.js")
         self.assertIn('var HOLDERS_PROXY = "https://api.solwhalelabs.com/rpc/scan";', app)
         self.assertIn('method === "getTokenLargestAccounts" ? proxy.call(method, params) : rpc.call(method, params)', app)
-        self.assertIn('var TOP_HOLDERS_UNAVAILABLE = "Top holders are unavailable right now";', present)
+        self.assertIn('var TOP_HOLDERS_OFF = "Top holder lists aren\'t included in this check right now.";', present)
+        # r7 (CEO 04:22): the fallback never says 'unavailable' and never guesses a cause.
+        for src in (app, present):
+            self.assertNotIn("unavailable right now", src)
+            self.assertNotIn("large tokens", src)
         # No raw RPC error text is built for the page any more.
         self.assertNotIn('"NOT CHECKED: "', app)
         self.assertNotIn("r.disclaimer", app)
