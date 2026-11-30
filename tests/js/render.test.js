@@ -45,7 +45,7 @@ test("USDC result reads plainly, scrolls into view and focuses its heading", asy
   assert.match(text, /Checked just now \(\d+ [A-Z][a-z]{2} \d{4}, \d\d:\d\d UTC/);
   assert.ok(text.includes("Issued by Circle. Minting and freezing are normal for this kind of coin."));
   // r7 (CEO 04:22): holders not read -> one quiet line, no 'unavailable', no cause guessed, no Top holders finding card.
-  assert.strictEqual(text.split("Top holder lists aren't included in this check right now.").length - 1, 1, "the line appears once");
+  assert.strictEqual(text.split("Top holder lists aren't included in this check right now, so supply concentration wasn't assessed.").length - 1, 1, "the line appears once");
   assert.ok(!/unavailable|large token|try again/i.test(text.replace("Older than we could measure", "")), "no 'unavailable', no large-token claim, no retry nag");
   assert.ok(text.includes("Older than we could measure"));
   assert.ok(!/financial advice|HTTP \d|method limit|getTokenLargestAccounts|--rpc-url/i.test(text), "no banner, no raw errors");
@@ -185,7 +185,7 @@ test("Top holders fallback reads the same for 503, 502, 504, 429 and a network e
     ids.mint.value = RAY; ids.go.listeners.click[0](); await tick(); await tick();
     const tech = ids.out.children.find((c) => c.tagName === "DETAILS");
     const visible = ids.out.children.filter((c) => c !== tech).map((c) => c.textContent).join(" ");
-    assert.strictEqual(visible.split("Top holder lists aren't included in this check right now.").length - 1, 1, name + ": one line");
+    assert.strictEqual(visible.split("Top holder lists aren't included in this check right now, so supply concentration wasn't assessed.").length - 1, 1, name + ": one line");
     assert.ok(!/unavailable|large token|too many|can't be listed|try again/i.test(visible), name + ": " + visible.slice(0, 400));
     assert.ok(!/HTTP \d|50[234]|429|upstream|not_configured/.test(visible), name + ": no error codes");
     assert.ok(!/Top holders through/.test(tech.textContent), name + ": no 'through our server' claim when nothing came back");
@@ -193,5 +193,13 @@ test("Top holders fallback reads the same for 503, 502, 504, 429 and a network e
     const m = visible.match(/Findings (\d+) high, (\d+) warnings?, (\d+) notes?/);
     assert.ok(m, name + ": findings row");
     assert.strictEqual(Number(m[1]) + Number(m[2]) + Number(m[3]), cards, name + ": findings count matches the cards shown");
+    // Safety r7b F1: the line says concentration wasn't assessed, and the What we checked row keeps the amber not-checked style, like LP burn.
+    assert.ok(visible.includes("so supply concentration wasn't assessed."), name + ": says concentration wasn't assessed");
+    const row = (label) => walkAll(ids.out, "TR").filter((tr) => tr.children[0] && tr.children[0].textContent === label).pop();   // last match = What we checked table
+    const th = row("Top holders"), lpRow = row("LP burn");
+    assert.ok(th && lpRow, name + ": both rows in What we checked");
+    assert.strictEqual(th.children[1].textContent.trim(), "Not included in this check", name + ": label stays");
+    assert.strictEqual(th.children[1].className, "nc", name + ": amber not-checked style");
+    assert.strictEqual(th.children[1].className, lpRow.children[1].className, name + ": same style as LP burn");
   }
 });

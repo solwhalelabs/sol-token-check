@@ -69,7 +69,7 @@
   // ---- plain labels (audit P1-6: no flag ids, method names or HTTP codes in what a visitor reads) ----
   // r7 (CEO 04:22): when the holder list can't be read (proxy off, 503 or any other error) the page says so once,
   // quietly, and never guesses a cause.
-  var TOP_HOLDERS_OFF = "Top holder lists aren't included in this check right now.";
+  var TOP_HOLDERS_OFF = "Top holder lists aren't included in this check right now, so supply concentration wasn't assessed.";
   var CHECK_NAMES = { concentration: "Top holders", lp: "LP burn", age: "Age", metadata: "Metadata" };
   function checkName(c) { return CHECK_NAMES[c] || String(c).charAt(0).toUpperCase() + String(c).slice(1); }
   var EXT_NAMES = {

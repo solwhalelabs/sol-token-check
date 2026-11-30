@@ -165,10 +165,10 @@
     section("What we checked");
     var ct = el("table");
     P.checkStatuses(r).forEach(function (row) {
-      // r7: a Top holders list that wasn't read is stated plainly, without the amber "not checked" styling.
-      var quiet = row.check === "Top holders" && row.state === "not_checked";
-      var label = row.state === "checked" ? "Checked" : (row.state === "n/a" ? "Not applicable" : (row.state === "partial" ? "Partly checked" : (quiet ? "Not included in this check" : "Not checked")));
-      kv(ct, row.check, label + (row.detail ? ": " + row.detail : ""), false, quiet ? null : ((row.state === "not_checked" || row.state === "partial") ? "nc" : "ok"));
+      // r7: a Top holders list that wasn't read gets its own label, with the same amber not-checked style as LP burn (Safety r7b F1).
+      var notIncluded = row.check === "Top holders" && row.state === "not_checked";
+      var label = row.state === "checked" ? "Checked" : (row.state === "n/a" ? "Not applicable" : (row.state === "partial" ? "Partly checked" : (notIncluded ? "Not included in this check" : "Not checked")));
+      kv(ct, row.check, label + (row.detail ? ": " + row.detail : ""), false, (row.state === "not_checked" || row.state === "partial") ? "nc" : "ok");
     });
     out.appendChild(ct);
     var nc = el("p", "muted small", "Not covered by this check: creator wallet share, sell tests, liquidity depth, socials and launch history.");
