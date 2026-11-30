@@ -13,7 +13,7 @@ def build_parser():
     p = argparse.ArgumentParser(
         prog="sol-token-check",
         description="Read-only Solana token fact checker. Reports flags with plain explanations; no score, no verdict. "
-                    "Not financial advice; no flags does not mean safe.")
+                    "A report with no flags does not mean a token is without risk.")
     p.add_argument("mint", help="token mint address")
     p.add_argument("--rpc-url", default=os.environ.get("SOL_RPC_URL", DEFAULT_RPC_URL),
                    help="Solana RPC URL (default: %(default)s; env SOL_RPC_URL). Only its host is printed in reports.")

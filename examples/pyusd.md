@@ -1,6 +1,6 @@
 # Token check: `2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo`
 
-> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.**
+> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.**
 
 Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with sol-token-check 0.1.0. Read-only; no keys, no transactions.
 
@@ -13,7 +13,7 @@ Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with s
 | Supply / decimals | 738568181.056273 / 6 |
 | Mint authority | present (`DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX`) |
 | Freeze authority | present (`2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk`) |
-| Concentration | this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url. |
+| Concentration | this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url. |
 | Metadata | mutable; update authority `2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk` |
 | LP burn | unknown |
 | Age | at least 1h 32m (paging capped, real age unknown) |
@@ -30,7 +30,7 @@ Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with s
 - **[WARN] Transfer hook extension present, no program set now** (`T22_TRANSFER_HOOK`): No hook program is set, but 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can set one.
 - **[WARN] Metadata pointer authority is set** (`METADATA_POINTER_AUTHORITY`): 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk can change the Token-2022 metadata pointer, which can retarget the account that holds the token's name, symbol and URI.
 - **[WARN] Embedded metadata can be changed** (`METADATA_MUTABLE`): 2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk is the update authority of the Token-2022 embedded metadata and can change the name, symbol and URI.
-- **[info] Concentration could not be checked** (`CONCENTRATION_NOT_CHECKED`): this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+- **[info] Concentration could not be checked** (`CONCENTRATION_NOT_CHECKED`): this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 - **[info] LP burn: unknown** (`LP_UNKNOWN`): Not determined. A mint address alone does not say where its liquidity is. Pass --raydium-pool or --lp-mint to check whether that pool's LP tokens sit at a burn address. If the token trades only on a bonding curve, there is no LP yet.
 - **[info] Age is a lower bound: at least 1h 32m** (`AGE_CAPPED`): Paging was capped at 1000 signatures, so only the newest activity was seen.
 
@@ -51,7 +51,7 @@ Generated 2026-11-28T12:58:34Z from `https://api.mainnet-beta.solana.com` with s
 
 ### Holder concentration
 
-this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 
 ### Metadata
 
@@ -75,11 +75,11 @@ Not determined. A mint address alone does not say where its liquidity is. Pass -
 
 ## Not checked
 
-- **concentration**: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+- **concentration**: this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 - **creator/dev wallet share**: Not determinable from the mint alone.
 - **honeypot / sell simulation**: Needs trade history or a simulation; not done.
 - **liquidity depth, socials, creator history, bundled launch**: Not on-chain mint facts; not done.
 
 ---
 
-Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.

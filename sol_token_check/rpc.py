@@ -65,8 +65,8 @@ class Rpc:
             except urllib.error.HTTPError as e:
                 hdrs = e.headers if e.headers is not None else {}
                 if e.code == 429 and str(hdrs.get("x-ratelimit-method-limit", "")) == "0":
-                    # The endpoint's free tier does not allow this method at all; retrying is pointless.
-                    raise RpcError("this RPC endpoint does not allow %s on its free tier (HTTP 429, method limit 0)" % method, 429)
+                    # The endpoint's plan does not allow this method at all; retrying is pointless.
+                    raise RpcError("this RPC endpoint does not allow %s on its current plan (HTTP 429, method limit 0)" % method, 429)
                 last = RpcError("HTTP %s from RPC" % e.code, e.code)
                 if e.code in (429, 502, 503, 504) and attempt < self.retries:
                     try:

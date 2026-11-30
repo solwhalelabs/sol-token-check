@@ -29,7 +29,7 @@ def check_token(rpc, mint, *, rpc_url=None, lp_mint=None, raydium_pool=None, max
         except (RpcError, ValueError) as e:
             reason = str(e)[:300]
             if isinstance(e, RpcError) and name in ("concentration", "lp"):
-                reason += (". Free Solana RPC nodes often restrict getTokenLargestAccounts; "
+                reason += (". Keyless Solana RPC nodes often restrict getTokenLargestAccounts; "
                            "try another endpoint with --rpc-url.")
             not_checked.append({"check": name, "reason": reason})
             flags.append(checks.flag(name.upper() + "_NOT_CHECKED", "info", "%s could not be checked" % name.capitalize(),

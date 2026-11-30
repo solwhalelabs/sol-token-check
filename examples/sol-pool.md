@@ -1,6 +1,6 @@
 # Token check: `So11111111111111111111111111111111111111112`
 
-> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.**
+> **Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.**
 
 Generated 2026-11-28T12:58:39Z from `https://api.mainnet-beta.solana.com` with sol-token-check 0.1.0. Read-only; no keys, no transactions.
 
@@ -21,7 +21,7 @@ Generated 2026-11-28T12:58:39Z from `https://api.mainnet-beta.solana.com` with s
 ## Flags
 
 - **[WARN] Metadata is mutable** (`METADATA_MUTABLE`): The update authority AqH29mZfQFgRpfwaPoTMWSKJ5kqauoc1FwVBRksZyQrt can change the token's name, symbol, image link and creators. Many legitimate projects leave this on.
-- **[info] LP burn: unknown** (`LP_UNKNOWN`): LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+- **[info] LP burn: unknown** (`LP_UNKNOWN`): LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 - **[info] Age could not be determined (paging capped on a busy mint)** (`AGE_CAPPED`): The scan stopped after 1000 signatures, all from the last 0m. That window is recent activity, not the token's age.
 
 ## Details
@@ -46,7 +46,7 @@ Supply is 0, so there are no holders to measure.
 
 Status: **unknown**
 
-LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0). Free Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
+LP holders could not be read: this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0). Keyless Solana RPC nodes often restrict getTokenLargestAccounts; try another endpoint with --rpc-url.
 
 ### Age
 
@@ -62,4 +62,4 @@ LP holders could not be read: this RPC endpoint does not allow getTokenLargestAc
 
 ---
 
-Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is safe, and a flag does not mean a token is a scam. It is not an audit and gives no score or verdict.
+Not financial advice. This tool reports facts read from on-chain data at one moment in time. A report with no high or warn flags does not mean a token is without risk, and a flag does not mean a token is a scam. It lists findings and flags only, with no verdict.

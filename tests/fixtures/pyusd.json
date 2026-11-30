@@ -4129,7 +4129,7 @@
 "getTokenLargestAccounts|[\"2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo\",{\"commitment\":\"finalized\"}]": {
 "error": {
 "code": 429,
-"message": "this RPC endpoint does not allow getTokenLargestAccounts on its free tier (HTTP 429, method limit 0)"
+"message": "this RPC endpoint does not allow getTokenLargestAccounts on its current plan (HTTP 429, method limit 0)"
 }
 }
 },
