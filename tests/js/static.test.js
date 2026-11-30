@@ -133,3 +133,11 @@ test("Safety r3 F3: a visible Where lookups go link sits right below the token i
   assert.ok(!/href="privacy|href="\.\.\/privacy/.test(html));
 });
 
+
+test("r9 (CEO 09:24): X handle is @solwhalelabs; the old handle is gone", () => {
+  const html = read("index.html"), old = "sks" + "1578";
+  for (const [f, txt] of all) assert.ok(!txt.includes(old), f);
+  assert.ok(html.includes('<meta name="twitter:site" content="@solwhalelabs">'));
+  assert.ok(html.includes('"https://x.com/solwhalelabs"'));
+  assert.ok(html.includes('<a href="https://x.com/solwhalelabs" rel="noopener noreferrer">SolWhale Labs on X</a>'));
+});
