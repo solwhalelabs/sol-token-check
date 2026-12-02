@@ -79,7 +79,8 @@ test("copy rules: not-financial-advice line, SolWhale Labs credit, funnel link, 
   assert.match(html, /<li>Facts read from the chain at one moment\. Flags point to things worth a closer look\. No flags doesn&rsquo;t mean no risk, and a flag isn&rsquo;t a verdict\./);   // r4 CONTENT-AUDIT P1-12 (no "guarantee" on this page)
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /href="https:\/\/github\.com\/solwhalelabs"/);
-  assert.match(html, /Want liquidity, recent large-holder moves and a written copy you can keep\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/reports\/#token"[^>]*>Get a token report for 3 USDC<\/a>/);   // r4: one upsell
+  assert.match(html, /Want the SOL locked in your empty token accounts back\?<\/strong> <a href="https:\/\/solwhalelabs\.com\/dust-sweeper\/"[^>]*>Scan my wallet<\/a>/);   // one cross-link, no paid-report upsell
+  assert.ok(!/reports\/#token|token report|wallet report|solwhale-watch-pay/i.test(html), "no report offers");
   assert.strictEqual((html.match(/class="card funnel"/g) || []).length, 1, "one upsell");
   assert.strictEqual((html.match(/financial advice/gi) || []).length, 1, "NFA only in the site-wide footer");
   assert.match(html, /<footer class="site-footer">[\s\S]*Not financial advice\.[\s\S]*<\/footer>/);
