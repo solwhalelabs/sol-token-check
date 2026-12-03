@@ -9,6 +9,21 @@ A read-only command-line tool that reads a Solana token's on-chain data and list
 - Markdown output by default; JSON with `--json`.
 - MIT licensed. Author: [SolWhale Labs](https://github.com/solwhalelabs).
 
+## Install and quick start
+
+Install straight from GitHub (the package is not on PyPI), then check a token. Needs Python 3.9 or newer and nothing else:
+
+```bash
+python3 -m pip install git+https://github.com/solwhalelabs/sol-token-check.git
+sol-token-check EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v --max-pages 1
+```
+
+The second line reads USD Coin on Solana mainnet and prints a Markdown report. Add `--json` for JSON. No API key is needed. Holder concentration needs an RPC node that allows `getTokenLargestAccounts`; pass one with `--rpc-url` (see [Usage](#usage)).
+
+![Terminal output of sol-token-check for USD Coin: the Summary table and the first flags](docs/quickstart.png)
+
+The screenshot is the real output of that command, cropped to the first lines. Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What it checks
 
 Severities are attention levels, not verdicts. A regulated stablecoin, for example, will typically raise `high` flags for mint and freeze authority because those authorities are present — the explanation says to read that as "who controls it?", not as proof of a problem.
